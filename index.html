@@ -19,7 +19,7 @@ img{max-width:100%;border-radius:10px;margin-top:8px}
 input[type=text],input[type=password]{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);width:130px}
 </style></head><body>
 <div class="top"><div><h1>📝 Mes dictées</h1><div class="sub" id="cnt"></div></div><button class="g" id="mode">Espace parent</button></div>
-<div class="row" id="tabs" style="margin:0 0 12px"><button data-e="fr">5ème Français</button><button class="g" data-e="en">5ème Anglais</button><button class="g" data-e="cp">CP</button></div><div id="msg" class="mut"></div><div id="list"></div>
+<div class="row" id="tabs" style="margin:0 0 12px"><button data-e="fr">5ème Français</button><button class="g" data-e="en">5ème Anglais</button><button class="g" data-e="cp">CP</button></div><div id="pin" class="row" style="display:none;margin:0 0 12px"><input type="password" id="pinv" placeholder="Code parental" inputmode="numeric"><button id="pinok">OK</button></div><div id="msg" class="mut"></div><div id="list"></div>
 <script>
 const D=[
 {id:'cp1',niv:'CP',lang:'fr-FR',titre:'Dictée 1 : les mots simples',txt:'Le chat dort sur le lit. Papa lit un livre. Maman mange une pomme rouge.'},
@@ -44,7 +44,7 @@ const D=[
 {id:'cp10',niv:'CP',lang:'fr-FR',titre:'Dictée 10 : la classe',txt:'La maîtresse écrit sur le tableau. Les élèves copient avec leur stylo.'}];
 const CODE='202203';let esp='fr',S={},parent=false,col=null,corr={},open={};
 const $=s=>document.querySelector(s),ST={encours:'En cours',terminee:'Terminée',envoyee:'Envoyée'};
-function save(id,p){return col.doc(id).set({...(S[id]||{}),...p}).catch(e=>$('#msg').textContent='Erreur d’enregistrement : '+e.message)}
+function save(id,p){if(!col){S[id]={...(S[id]||{}),...p};render();return Promise.resolve()}return col.doc(id).set({...(S[id]||{}),...p}).catch(e=>$('#msg').textContent='Erreur d’enregistrement : '+e.message)}
 function say(d){speechSynthesis.cancel();const parts=d.txt.split(/(?<=[.,;!?])\s+/);let i=0;(function nx(){if(i>=parts.length)return;const u=new SpeechSynthesisUtterance(parts[i++]);u.lang=d.lang;u.rate=.8;u.onend=()=>setTimeout(nx,1200);speechSynthesis.speak(u)})()}
 async function shrink(f){const im=await createImageBitmap(f),k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.8))}
 async function send(id,f){$('#msg').textContent='Envoi de la photo…';try{const as=await claude.use('assets');if(!as)throw Error('envoi indisponible');const r=await as.upload(await shrink(f),{type:'image/jpeg'});await save(id,{status:'envoyee',photo:r.url,sentAt:Date.now()});$('#msg').textContent=''}catch(e){$('#msg').textContent='Échec de l’envoi : '+(e.message||e.code)}}
@@ -56,7 +56,7 @@ if(s.note!=null){const m=document.createElement('span');m.className='mut';m.text
 const r=document.createElement('div');r.className='row';
 const btn=(t,f,g)=>{const b=document.createElement('button');b.textContent=t;if(g)b.className='g';b.onclick=f;r.append(b)};
 if(!parent){
- if(!s.status)btn('▶ Commencer',()=>{save(d.id,{status:'encours',startedAt:Date.now()});say(d)});
+ if(!s.status)btn('▶ Commencer',()=>{try{say(d)}catch(e){$('#msg').textContent='Lecture audio indisponible : '+e.message}save(d.id,{status:'encours',startedAt:Date.now()})});
  if(s.status==='encours'){btn('🔊 Réécouter',()=>say(d),1);btn('✓ J’ai terminé',()=>{speechSynthesis.cancel();save(d.id,{status:'terminee'})})}
  if(s.status==='terminee'){const l=document.createElement('label');l.className='btn';l.textContent='📷 Scanner et envoyer';const i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','environment');i.hidden=true;i.onchange=()=>i.files[0]&&send(d.id,i.files[0]);l.append(i);r.append(l)}
 }else if(s.status){btn(open[d.id]?'Fermer':'Corriger',()=>{open[d.id]=!open[d.id];render()},1)}
@@ -72,7 +72,8 @@ if(parent&&open[d.id]){const p=document.createElement('div');p.className='row';c
 L.append(c)})}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{esp=b.dataset.e;render()});
 $('#mode').onclick=()=>{if(parent){parent=false;$('#mode').textContent='Espace parent';render();return}
- const v=prompt('Code parental');if(v===CODE){parent=true;$('#mode').textContent='Espace enfant';render()}else if(v!==null)alert('Code incorrect')};
+ const p=$('#pin');p.style.display=p.style.display==='flex'?'none':'flex';if(p.style.display==='flex')$('#pinv').focus()};
+$('#pinok').onclick=()=>{if($('#pinv').value===CODE){parent=true;$('#mode').textContent='Espace enfant';$('#pin').style.display='none';$('#pinv').value='';$('#msg').textContent='';render()}else{$('#pinv').value='';$('#msg').textContent='Code incorrect'}};
 (async()=>{render();try{const db=await claude.use('db');if(!db){$('#msg').textContent='Ouvre ce lien dans l’app Claude, connecté, pour enregistrer les dictées.';return}
  col=db.collection('dictees');col.onSnapshot(q=>{S={};q.docs.forEach(x=>S[x.id]=x.data());render()},e=>$('#msg').textContent='Chargement impossible : '+e.message)}catch(e){$('#msg').textContent='Mode hors ligne : '+e.message}})();
 </script></body></html>
