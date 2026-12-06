@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dictées</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--tx:#1d1d1b;--mut:#6b6a66;--ac:#2f6fed;--ok:#1f9d55;--warn:#d98a00;--bd:#e3e0d8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16161a;--card:#202026;--tx:#f1f0ec;--mut:#a3a29c;--bd:#33333b;--ac:#6b9bff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,sans-serif;padding:16px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--mut);font-size:14px;margin-bottom:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+button,label.btn{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--ac);color:#fff;cursor:pointer}
+button.g{background:transparent;color:var(--ac);border:1px solid var(--bd)}
+.b{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;color:#fff;background:var(--mut)}
+.b.encours{background:var(--warn)}.b.terminee{background:var(--ac)}.b.envoyee{background:var(--ok)}
+.t{font-weight:600}.mut{color:var(--mut);font-size:14px}
+img{max-width:100%;border-radius:10px;margin-top:8px}
+input[type=text],input[type=password]{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);width:130px}
+</style></head><body>
+<div class="top"><div><h1>📝 Mes dictées</h1><div class="sub" id="cnt"></div></div><button class="g" id="mode">Espace parent</button></div>
+<div class="row" id="tabs" style="margin:0 0 12px"><button data-e="fr">5ème Français</button><button class="g" data-e="en">5ème Anglais</button><button class="g" data-e="cp">CP</button></div><div id="msg" class="mut"></div><div id="list"></div>
+<script>
+const D=[
+{id:'cp1',niv:'CP',lang:'fr-FR',titre:'Dictée 1 : les mots simples',txt:'Le chat dort sur le lit. Papa lit un livre. Maman mange une pomme rouge.'},
+{id:'f1',niv:'5ème · Français',lang:'fr-FR',titre:'Dictée 1 : les expansions nominales et l’imparfait',txt:'Dans le jardin de mon grand-père, les vieux pommiers fleurissaient chaque printemps. Un petit chat roux dormait sous le banc de pierre, pendant que les oiseaux chantaient joyeusement.'},
+{id:'f2',niv:'5ème · Français',lang:'fr-FR',titre:'Dictée 2 : le passé composé et les accords',txt:'Hier, les enfants sont rentrés tard de l’école. Ils ont mangé les gâteaux que leur mère avait préparés, puis ils sont montés dans leur chambre.'},
+{id:'e1',niv:'5ème · Anglais',lang:'en-GB',titre:'Dictée 1 : was / were',txt:'Last summer, my family went to the beach. We were very happy because the weather was sunny and warm.'},
+{id:'e2',niv:'5ème · Anglais',lang:'en-GB',titre:'Dictée 2 : have / has',txt:'I have two brothers and a sister. My sister has a red bike and she likes riding it in the park.'},
+{id:'e3',niv:'5ème · Anglais',lang:'en-GB',titre:'Dictée 3 : be going to',txt:'Tomorrow, we are going to visit my grandmother. She is going to cook a big dinner for us.'},
+{id:'f3',niv:'5ème · Français',lang:'fr-FR',titre:'Dictée 3 : le présent et les accords',txt:'Les élèves de la classe préparent une exposition. Chacun apporte ses dessins et le professeur les accroche sur le mur du couloir.'},
+{id:'f4',niv:'5ème · Français',lang:'fr-FR',titre:'Dictée 4 : le futur simple',txt:'Demain, nous partirons tôt pour la campagne. Tu prendras ton sac et nous irons cueillir des fruits avant que la pluie ne tombe.'},
+{id:'f5',niv:'5ème · Français',lang:'fr-FR',titre:'Dictée 5 : l’accord de l’adjectif',txt:'Les longues vagues bleues frappaient les rochers. Des mouettes blanches tournoyaient au-dessus de la plage déserte.'},
+{id:'f6',niv:'5ème · Français',lang:'fr-FR',titre:'Dictée 6 : a / à et et / est',txt:'Il a posé son sac à côté de la porte. Léa est arrivée et elle a salué tout le monde.'},
+{id:'f7',niv:'5ème · Français',lang:'fr-FR',titre:'Dictée 7 : le passé simple',txt:'Le chevalier traversa la forêt sombre. Soudain, un dragon surgit et rugit. Il brandit son épée et courut vers lui.'},
+{id:'cp2',niv:'CP',lang:'fr-FR',titre:'Dictée 2 : au parc',txt:'Le soleil brille. Les enfants jouent dans le parc.'},
+{id:'cp3',niv:'CP',lang:'fr-FR',titre:'Dictée 3 : le petit chien',txt:'Ma sœur a un petit chien. Il aime courir dans le jardin.'},
+{id:'cp4',niv:'CP',lang:'fr-FR',titre:'Dictée 4 : le vélo',txt:'Tom prend son vélo. Il va à l’école avec papa.'},
+{id:'cp5',niv:'CP',lang:'fr-FR',titre:'Dictée 5 : la ferme',txt:'La vache mange de l’herbe verte. Le fermier trait la vache.'},
+{id:'cp6',niv:'CP',lang:'fr-FR',titre:'Dictée 6 : la pluie',txt:'Il pleut ce matin. Léa met ses bottes et son manteau.'},
+{id:'cp7',niv:'CP',lang:'fr-FR',titre:'Dictée 7 : la pêche',txt:'Mon papi pêche un gros poisson. Nous mangeons ce soir.'},
+{id:'cp8',niv:'CP',lang:'fr-FR',titre:'Dictée 8 : la forêt',txt:'Dans la forêt, il y a des arbres et des oiseaux. Un lapin saute.'},
+{id:'cp9',niv:'CP',lang:'fr-FR',titre:'Dictée 9 : chez mamie',txt:'Le dimanche, nous allons chez mamie. Elle fait un gâteau au chocolat.'},
+{id:'cp10',niv:'CP',lang:'fr-FR',titre:'Dictée 10 : la classe',txt:'La maîtresse écrit sur le tableau. Les élèves copient avec leur stylo.'}];
+const CODE='202203';let esp='fr',S={},parent=false,col=null,corr={},open={};
+const $=s=>document.querySelector(s),ST={encours:'En cours',terminee:'Terminée',envoyee:'Envoyée'};
+function save(id,p){return col.doc(id).set({...(S[id]||{}),...p}).catch(e=>$('#msg').textContent='Erreur d’enregistrement : '+e.message)}
+function say(d){speechSynthesis.cancel();const parts=d.txt.split(/(?<=[.,;!?])\s+/);let i=0;(function nx(){if(i>=parts.length)return;const u=new SpeechSynthesisUtterance(parts[i++]);u.lang=d.lang;u.rate=.8;u.onend=()=>setTimeout(nx,1200);speechSynthesis.speak(u)})()}
+async function shrink(f){const im=await createImageBitmap(f),k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.8))}
+async function send(id,f){$('#msg').textContent='Envoi de la photo…';try{const as=await claude.use('assets');if(!as)throw Error('envoi indisponible');const r=await as.upload(await shrink(f),{type:'image/jpeg'});await save(id,{status:'envoyee',photo:r.url,sentAt:Date.now()});$('#msg').textContent=''}catch(e){$('#msg').textContent='Échec de l’envoi : '+(e.message||e.code)}}
+function render(){const L=$('#list');L.innerHTML='';const Ds=D.filter(d=>d.niv.includes({fr:'Français',en:'Anglais',cp:'CP'}[esp])),n=Ds.filter(d=>S[d.id]?.status==='envoyee').length;$('#cnt').textContent=({fr:'5ème Français : ',en:'5ème Anglais : ',cp:'CP : '}[esp])+n+' faite(s) · '+(Ds.length-n)+' restante(s)';document.querySelectorAll('#tabs button').forEach(b=>b.className=b.dataset.e===esp?'':'g');
+Ds.forEach(d=>{const s=S[d.id]||{},c=document.createElement('div');c.className='card';
+const h=document.createElement('div');h.innerHTML='<div class="mut"></div><div class="t"></div>';h.children[0].textContent=d.niv;h.children[1].textContent=d.titre;c.append(h);
+const bd=document.createElement('span');bd.className='b '+(s.status||'');bd.textContent=s.status?ST[s.status]:'À faire';c.append(bd);
+if(s.note!=null){const m=document.createElement('span');m.className='mut';m.textContent='  Note : '+s.note+'/10';c.append(m)}
+const r=document.createElement('div');r.className='row';
+const btn=(t,f,g)=>{const b=document.createElement('button');b.textContent=t;if(g)b.className='g';b.onclick=f;r.append(b)};
+if(!parent){
+ if(!s.status)btn('▶ Commencer',()=>{save(d.id,{status:'encours',startedAt:Date.now()});say(d)});
+ if(s.status==='encours'){btn('🔊 Réécouter',()=>say(d),1);btn('✓ J’ai terminé',()=>{speechSynthesis.cancel();save(d.id,{status:'terminee'})})}
+ if(s.status==='terminee'){const l=document.createElement('label');l.className='btn';l.textContent='📷 Scanner et envoyer';const i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','environment');i.hidden=true;i.onchange=()=>i.files[0]&&send(d.id,i.files[0]);l.append(i);r.append(l)}
+}else if(s.status){btn(open[d.id]?'Fermer':'Corriger',()=>{open[d.id]=!open[d.id];render()},1)}
+c.append(r);
+if(parent&&open[d.id]){const p=document.createElement('div');p.className='row';const f=corr[d.id]??0;
+ const tx=document.createElement('div');tx.className='mut';tx.style.width='100%';tx.textContent='Texte : '+d.txt;p.append(tx);
+ if(s.photo){const im=document.createElement('img');im.src=s.photo;p.append(im)}else{const m=document.createElement('div');m.className='mut';m.textContent='Pas encore de photo.';p.append(m)}
+ const b1=document.createElement('button');b1.textContent='Faute (−1)';b1.onclick=()=>{corr[d.id]=f+1;render()};
+ const b2=document.createElement('button');b2.className='g';b2.textContent='Annuler';b2.onclick=()=>{corr[d.id]=Math.max(0,f-1);render()};
+ const nt=document.createElement('span');nt.className='t';nt.textContent=f+' faute(s) → '+Math.max(0,10-f)+'/10';
+ const b3=document.createElement('button');b3.textContent='Valider la note';b3.onclick=()=>{save(d.id,{fautes:f,note:Math.max(0,10-f)});open[d.id]=false};
+ p.append(b1,b2,nt,b3);c.append(p)}
+L.append(c)})}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{esp=b.dataset.e;render()});
+$('#mode').onclick=()=>{if(parent){parent=false;$('#mode').textContent='Espace parent';render();return}
+ const v=prompt('Code parental');if(v===CODE){parent=true;$('#mode').textContent='Espace enfant';render()}else if(v!==null)alert('Code incorrect')};
+(async()=>{render();try{const db=await claude.use('db');if(!db){$('#msg').textContent='Ouvre ce lien dans l’app Claude, connecté, pour enregistrer les dictées.';return}
+ col=db.collection('dictees');col.onSnapshot(q=>{S={};q.docs.forEach(x=>S[x.id]=x.data());render()},e=>$('#msg').textContent='Chargement impossible : '+e.message)}catch(e){$('#msg').textContent='Mode hors ligne : '+e.message}})();
+</script></body></html>
