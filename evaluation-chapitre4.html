@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4c6ef5">
+<title>Évaluation 5ème – Chapitre 4 : Les changements d’état</title>
+<style>
+:root{--bg:#f3f6ff;--card:#fff;--tx:#25244a;--mut:#6a6990;--bd:#dfe3f5;--ac:#4c6ef5;--ok:#12b886;--ko:#e03131;--mid:#f59f00;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root{--bg:#171728;--card:#23233d;--tx:#f2f1ff;--mut:#adabd0;--bd:#3a3a60}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.5 ui-rounded,"Segoe UI",system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom))}
+main{max-width:760px;margin:0 auto}
+h1{font-size:25px;margin:4px 0}h2{font-size:20px;margin:0 0 8px}.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:16px;margin:14px 0}
+.id{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+input,select,textarea{font:inherit;padding:9px 10px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx);max-width:100%}
+textarea{width:100%}input.num{width:110px}
+.q{padding:10px 12px;margin:8px 0;border-radius:14px;border:2px solid transparent;background:rgba(76,110,245,.06)}
+.q label{display:block;font-weight:600;margin-bottom:6px}
+.q.ok{border-color:var(--ok)}.q.ko{border-color:var(--ko)}.q.mid{border-color:var(--mid)}
+.fb{font-size:15px;margin-top:6px}.q.ok .fb{color:var(--ok)}.q.ko .fb{color:var(--ko)}.q.mid .fb{color:var(--mid)}
+button{font:inherit;font-weight:700;border:0;border-radius:16px;padding:13px 22px;background:var(--ac);color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+button:active{transform:translateY(3px);box-shadow:none}button.g{background:var(--card);color:var(--ac);border:2px solid var(--bd);box-shadow:none}
+button:disabled{opacity:.5}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid var(--bd);padding:4px 6px;text-align:center}
+.sc{overflow-x:auto}
+svg{width:100%;height:auto;background:var(--card);border-radius:12px;touch-action:manipulation;cursor:crosshair}
+.gl{stroke:var(--bd);stroke-width:1}.gt{fill:var(--tx);font-size:12px}
+.gp{fill:none;stroke:var(--ac);stroke-width:2.5}.gc{fill:none;stroke:var(--ok);stroke-width:2.5;stroke-dasharray:6 5}
+.pt{fill:var(--ac)}.pok{fill:var(--ok)}.pko{fill:var(--ko)}
+#res{text-align:center;border-color:var(--ac)}#res .big{font-size:46px;font-weight:800;color:var(--ac)}
+#res ul{text-align:left;margin:10px auto;max-width:520px;padding-left:20px}
+.doc{border-left:6px solid var(--ac);padding:6px 12px;background:rgba(76,110,245,.06);border-radius:10px}
+@media print{button,.id input{display:none}body{background:#fff}}
+</style></head><body><main>
+<header><div class="mut">Physique-Chimie · 5ème · 45 min · 20 points</div>
+<h1>🧪 Chapitre 4 : Les changements d’état</h1>
+<div class="id"><input id="nom" placeholder="Nom"><input id="pre" placeholder="Prénom"><input id="cls" placeholder="Classe" size="8"></div></header>
+<section id="res" class="card" hidden></section>
+<form id="f" onsubmit="return false"><div id="ex"></div>
+<div style="text-align:center;margin:18px 0"><button id="go">Envoyer ✉️</button></div></form>
+<p class="mut" style="text-align:center">Quand tu cliques sur « Envoyer », la page corrige ton travail, te donne ta note et t’indique tes erreurs.</p>
+</main>
+<script>
+const CH=['fusion','solidification','vaporisation','liquéfaction','sublimation','condensation solide'];
+const ET=['solide (glace)','liquide','gazeux (vapeur)','mélange solide + liquide','mélange liquide + gaz'];
+const T=[0,2,4,6,8,10,12,14,16,18,20,22],TP=[-20,0,0,0,0,20,40,60,80,100,100,100];
+const VF=['Vrai','Faux'],$=s=>document.querySelector(s),I=id=>document.getElementById(id);
+const EX=[
+{t:'Le nom des changements d’état',notion:'les noms et définitions des changements d’état',intro:'<p>Pour chaque passage d’un état à un autre, choisis le nom du changement d’état. (3 points)</p>',q:[
+{id:'x1a',lab:'solide → liquide',o:CH,a:'fusion',p:.5},
+{id:'x1b',lab:'liquide → solide',o:CH,a:'solidification',p:.5},
+{id:'x1c',lab:'liquide → gazeux',o:CH,a:'vaporisation',p:.5,e:'évaporation ou ébullition'},
+{id:'x1d',lab:'gazeux → liquide',o:CH,a:'liquéfaction',p:.5,e:'aussi appelée condensation liquide'},
+{id:'x1e',lab:'solide → gazeux',o:CH,a:'sublimation',p:.5},
+{id:'x1f',lab:'gazeux → solide',o:CH,a:'condensation solide',p:.5},
+{id:'x1g',lab:'« La … est le passage de l’état solide à l’état gazeux, sans passer par l’état liquide. »',o:CH,a:'sublimation',p:.5},
+{id:'x1h',lab:'Quel est un exemple de sublimation ?',o:['Un glaçon qui fond dans un verre','La neige carbonique qui « fume » à l’air libre','De la buée sur un miroir','De l’eau qui bout dans une casserole'],a:'La neige carbonique qui « fume » à l’air libre',p:.5,e:'la neige carbonique (CO₂ solide) passe directement de solide à gaz'}]},
+{t:'Masse et volume lors d’un changement d’état',notion:'la conservation de la masse et la variation du volume',intro:'<p>On verse <b>300 g d’eau liquide</b>, de volume <b>300 mL</b>, dans un bac à glaçons placé au congélateur. Après quelques heures, toute l’eau est devenue de la glace. Le volume de la glace obtenue est de <b>330 mL</b>.</p>',q:[
+{id:'x2a',lab:'1. Quel changement d’état s’est produit dans le congélateur ?',o:CH,a:'solidification',p:.5},
+{id:'x2b',lab:'2. Quelle est la masse de glace obtenue ?',n:1,u:'g',a:300,p:.5,e:'la masse se conserve'},
+{id:'x2c',lab:'Justification',o:['La masse se conserve lors d’un changement d’état','La masse augmente quand l’eau gèle','La masse diminue quand l’eau gèle'],a:'La masse se conserve lors d’un changement d’état',p:.5},
+{id:'x2d',lab:'3. Le volume…',o:['a augmenté','a diminué','est resté le même'],a:'a augmenté',p:.5,e:'330 mL > 300 mL'},
+{id:'x2e',lab:'… de combien de millilitres ?',n:1,u:'mL',a:30,p:.5,e:'330 − 300 = 30 mL'},
+{id:'x2f',lab:'4. Une bouteille en verre pleine d’eau est fendue après un passage au congélateur, parce que…',o:['l’eau gelée occupe plus de volume que l’eau liquide','la masse de l’eau augmente en gelant','le verre devient plus fragile au froid'],a:'l’eau gelée occupe plus de volume que l’eau liquide',p:1},
+{id:'x2g',lab:'5. a) Lors d’une fusion, la masse de la substance diminue.',o:VF,a:'Faux',p:.5,e:'la masse se conserve'},
+{id:'x2h',lab:'b) Lors d’une vaporisation, le volume de la substance augmente beaucoup.',o:VF,a:'Vrai',p:.5},
+{id:'x2i',lab:'c) Lors d’un changement d’état, la masse se conserve.',o:VF,a:'Vrai',p:.5}]},
+{t:'Le graphique d’un changement d’état',notion:'le tracé et la lecture d’un graphique de changement d’état',g:1,intro:'<p>On chauffe régulièrement un glaçon sorti d’un congélateur jusqu’à ce que l’eau bout. On relève la température toutes les 2 minutes.</p><div class="sc"><table><tr><th>Temps (min)</th>'+T.map(t=>'<td>'+t+'</td>').join('')+'</tr><tr><th>Temp. (°C)</th>'+TP.map(t=>'<td>'+t+'</td>').join('')+'</tr></table></div>',q:[
+{id:'x3b',lab:'2. Premier palier (de 2 à 8 min) : quel changement d’état ?',o:CH,a:'fusion',p:.5},
+{id:'x3c',lab:'Second palier (à partir de 18 min) : quel changement d’état ?',o:CH,a:'vaporisation',p:.5,e:'c’est l’ébullition'},
+{id:'x3d',lab:'3. Température de fusion de l’eau',n:1,u:'°C',a:0,p:.5},
+{id:'x3e',lab:'Température d’ébullition de l’eau',n:1,u:'°C',a:100,p:.5},
+{id:'x3f',lab:'4. État de l’eau à t = 1 min',o:ET,a:'solide (glace)',p:.25,e:'−10 °C, elle n’a pas encore commencé à fondre'},
+{id:'x3g',lab:'État de l’eau à t = 5 min',o:ET,a:'mélange solide + liquide',p:.25,e:'palier à 0 °C : la glace fond'},
+{id:'x3h',lab:'État de l’eau à t = 12 min',o:ET,a:'liquide',p:.25},
+{id:'x3i',lab:'État de l’eau à t = 20 min',o:ET,a:'mélange liquide + gaz',p:.25,e:'palier à 100 °C : l’eau bout'},
+{id:'x3j',lab:'5. Durée de la fusion de la glace',n:1,u:'min',a:6,p:.5,e:'de 2 min à 8 min : 8 − 2 = 6'},
+{id:'x3k',lab:'6. Pendant un changement d’état, la température…',o:['reste constante','augmente','diminue'],a:'reste constante',p:.5}]},
+{t:'Le transport de denrées',notion:'la rédaction d’une problématique à partir d’un document',intro:'<div class="doc"><b>Du poisson frais pour le restaurant</b><p>Léa est poissonnière à Brest. Un restaurant de Rennes lui commande 20 kg de bar. Le trajet en camionnette dure 3 heures, et la température extérieure atteint 30 °C ce jour-là. Pour rester frais, le poisson doit être conservé entre 0 °C et 2 °C : au-delà, les bactéries se multiplient très vite et le poisson devient dangereux à manger.</p><p>Léa dépose le poisson dans des caisses isolées, qu’elle remplit de glace pilée. Elle remarque que, tant qu’il reste de la glace dans la caisse, la température du mélange glace et eau reste à 0 °C. Mais la semaine dernière, elle avait mis très peu de glace : à l’arrivée, les caisses ne contenaient plus que de l’eau liquide à 8 °C, et le poisson était abîmé.</p></div>',q:[
+{id:'x4a',lab:'1. Température à respecter pour conserver le poisson',o:['entre 0 °C et 2 °C','entre 2 °C et 8 °C','entre −18 °C et −10 °C'],a:'entre 0 °C et 2 °C',p:.5},
+{id:'x4b',lab:'Durée du trajet',n:1,u:'h',a:3,p:.5},
+{id:'x4c',lab:'2. Quel changement d’état se produit dans les caisses pendant le trajet ?',o:CH,a:'fusion',p:1},
+{id:'x4d',lab:'3. Écris la problématique du document : une phrase interrogative qui pose le problème à résoudre. (3 points)',pb:1,p:3}]}];
+
+/* ---------- graphique cliquable ---------- */
+const G={l:56,t:16,w:568,h:300,pts:{},lock:false};
+const gx=t=>G.l+t/22*G.w,gy=v=>G.t+(100-v)/120*G.h;
+function drawG(res){const s=I('gsvg');let h='';
+ for(let v=-20;v<=100;v+=20)h+=`<line class="gl" x1="${G.l}" x2="${G.l+G.w}" y1="${gy(v)}" y2="${gy(v)}"/><text class="gt" x="${G.l-8}" y="${gy(v)+4}" text-anchor="end">${v}</text>`;
+ for(let t=0;t<=22;t+=2)h+=`<line class="gl" x1="${gx(t)}" x2="${gx(t)}" y1="${G.t}" y2="${G.t+G.h}"/><text class="gt" x="${gx(t)}" y="${G.t+G.h+18}" text-anchor="middle">${t}</text>`;
+ h+=`<text class="gt" x="${G.l+G.w/2}" y="${G.t+G.h+36}" text-anchor="middle">Temps (min)</text><text class="gt" transform="rotate(-90)" x="${-(G.t+G.h/2)}" y="14" text-anchor="middle">Température (°C)</text>`;
+ const ks=Object.keys(G.pts).map(Number).sort((a,b)=>a-b);
+ if(ks.length>1)h+=`<polyline class="gp" points="${ks.map(k=>gx(k)+','+gy(G.pts[k])).join(' ')}"/>`;
+ if(res)h+=`<polyline class="gc" points="${T.map((t,i)=>gx(t)+','+gy(TP[i])).join(' ')}"/>`;
+ ks.forEach(k=>{const ok=G.pts[k]===TP[T.indexOf(k)];h+=`<circle class="${res?(ok?'pok':'pko'):'pt'}" cx="${gx(k)}" cy="${gy(G.pts[k])}" r="6"/>`});
+ s.innerHTML=h;I('gcount').textContent=ks.length+' / 12 points placés'}
+function gblock(){return '<div class="q" id="qgraph"><label>1. Trace le graphique de la température en fonction du temps. (2 points)</label><div class="mut">Touche le graphique pour placer chaque point (un point par colonne ; retouche la même colonne pour le déplacer), puis relie-les : la courbe se trace toute seule.</div><svg id="gsvg" viewBox="0 0 640 360" role="img" aria-label="Graphique température en fonction du temps"></svg><div><span class="mut" id="gcount"></span> <button type="button" class="g" id="gclr" style="padding:6px 12px;margin-left:8px">Effacer</button></div><div class="fb"></div></div>'}
+
+/* ---------- construction de la page ---------- */
+function qh(q){let c=q.o?'<select id="'+q.id+'"><option value="">— choisis —</option>'+q.o.map(o=>'<option>'+o+'</option>').join('')+'</select>':q.n?'<input class="num" id="'+q.id+'" inputmode="decimal" autocomplete="off"> '+q.u:'<textarea id="'+q.id+'" rows="3"></textarea>';
+ return '<div class="q" id="q'+q.id+'"><label for="'+q.id+'">'+q.lab+'</label>'+c+'<div class="fb"></div></div>'}
+I('ex').innerHTML=EX.map((e,i)=>'<section class="card"><h2>Exercice '+(i+1)+' : '+e.t+'</h2>'+e.intro+(e.g?gblock():'')+e.q.map(qh).join('')+'</section>').join('');
+drawG();
+I('gsvg').addEventListener('pointerdown',e=>{if(G.lock)return;const s=I('gsvg'),p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(s.getScreenCTM().inverse());
+ if(q.x<G.l-20||q.x>G.l+G.w+20||q.y<G.t-12||q.y>G.t+G.h+12)return;
+ const t=Math.max(0,Math.min(22,Math.round((q.x-G.l)/G.w*11)*2)),v=Math.max(-20,Math.min(100,Math.round((100-(q.y-G.t)/G.h*120)/10)*10));
+ G.pts[t]=v;drawG()});
+I('gclr').onclick=()=>{if(!G.lock){G.pts={};drawG()}};
+
+/* ---------- correction ---------- */
+const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const num=s=>parseFloat(String(s).replace(/\u2212/g,'-').replace(',','.').replace(/\s/g,''));
+const f4=n=>String(Math.round(n*4)/4).replace('.',',');
+function pb(v){const s=norm(v),L=[[v.includes('?')&&s.length>14,'une phrase interrogative avec un point d’interrogation'],[/poisson|denree|aliment|caisse|trajet|transport|livr|restaurant|conserv/.test(s),'un lien avec le document (poisson, trajet…)'],[/glace|fusion|fond|temperature|changement d.etat|refroid|froid/.test(s),'du vocabulaire scientifique (glace, fusion, température…)']],p=L.filter(x=>x[0]).length;
+ return{p,h:(p===3?'✓ Bravo !':'✗ Il manque : '+L.filter(x=>!x[0]).map(x=>x[1]).join(' ; '))+'<br><i>Exemple attendu : « Comment la glace permet-elle de maintenir le poisson à 0 °C pendant les 3 heures du trajet ? »</i> <small>(correction indicative)</small>'}}
+I('go').onclick=()=>{
+ let tot=0,max=0,err=0,rows=[];
+ EX.forEach((ex,i)=>{let s=0,m=0;
+  ex.q.forEach(q=>{const el=I(q.id),box=I('q'+q.id),fb=box.querySelector('.fb');let ok=false,pts=0;
+   if(q.pb){const r=pb(el.value);pts=r.p;ok=pts===q.p;fb.innerHTML=r.h}
+   else{const v=(el.value||'').trim();ok=q.n?Math.abs(num(v)-q.a)<1e-9:v===q.a;pts=ok?q.p:0;
+    fb.innerHTML=ok?'✓ Bravo !':'✗ Réponse attendue : <b>'+q.a+(q.u?' '+q.u:'')+'</b>'+(q.e?' — '+q.e:'')}
+   box.className='q '+(ok?'ok':pts>0?'mid':'ko');if(!ok)err++;s+=pts;m+=q.p;el.disabled=true});
+  if(ex.g){const c=T.filter((t,k)=>G.pts[t]===TP[k]).length,gp=Math.round(2*c/12*4)/4,b=I('qgraph');
+   G.lock=true;drawG(true);b.className='q '+(c===12?'ok':c>0?'mid':'ko');b.querySelector('.fb').innerHTML=(c===12?'✓ Bravo !':'✗')+' '+c+' point(s) sur 12 bien placé(s). En vert pointillé : la courbe attendue (paliers à 0 °C puis à 100 °C).';I('gclr').disabled=true;
+   if(c<12)err++;s+=gp;m+=2}
+  tot+=s;max+=m;rows.push([i+1,ex,s,m])});
+ const sc=Math.round(tot*4)/4,nm=((I('pre').value+' '+I('nom').value).trim());
+ const ap=sc>=16?'Excellent travail ! 🏆':sc>=14?'Très bien ! 🌟':sc>=12?'Bien, continue ainsi 👍':sc>=10?'Assez bien : quelques notions à revoir 📚':'Il faut revoir le chapitre, tu peux y arriver 💪';
+ const R=I('res');R.hidden=false;
+ R.innerHTML=(nm?'<div class="mut">'+nm.replace(/[<>&]/g,'')+'</div>':'')+'<div class="big">'+f4(sc)+' / 20</div><p><b>'+ap+'</b></p><ul>'+rows.map(r=>'<li>Exercice '+r[0]+' : <b>'+f4(r[2])+' / '+r[3]+'</b>'+(r[2]<r[3]?' — à revoir : '+r[1].notion:' ✓')+'</li>').join('')+'</ul><p class="mut">Descends dans la page : les bonnes réponses sont indiquées sous chaque question.</p><button type="button" id="rt">Recommencer</button> <button type="button" class="g" id="pr">Imprimer</button>';
+ I('rt').onclick=()=>location.reload();I('pr').onclick=()=>window.print();I('go').disabled=true;R.scrollIntoView({behavior:'smooth'})};
+</script></body></html>
