@@ -6,23 +6,26 @@
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark}
-body{margin:0;min-height:100vh;color:#fff;font:17px/1.4 ui-rounded,"Trebuchet MS",system-ui,sans-serif;padding:max(24px,env(safe-area-inset-top)) 16px 28px;background:#0d0b24 linear-gradient(rgba(124,92,255,.14) 1px,transparent 1px) 0 0/32px 32px;background-image:linear-gradient(rgba(124,92,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(124,92,255,.14) 1px,transparent 1px)}
+body{margin:0;min-height:100vh;color:#fff;font:17px/1.4 ui-rounded,"Trebuchet MS",system-ui,sans-serif;padding:max(24px,env(safe-area-inset-top)) 16px 28px;background-color:#0d0b24;background-image:linear-gradient(rgba(124,92,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(124,92,255,.14) 1px,transparent 1px);background-size:32px 32px}
 main{max-width:560px;margin:0 auto;text-align:center}
 .hero{font-size:64px;animation:bob 2s ease-in-out infinite}
 h1{margin:6px 0;font-size:30px;text-transform:uppercase;letter-spacing:2px;text-shadow:0 0 8px #22d3ee,3px 3px 0 #d946ef}
 p{color:#c4c1f0}
 nav{display:grid;gap:18px;margin-top:24px}
-a{display:flex;align-items:center;gap:14px;padding:16px;text-align:left;text-decoration:none;color:#fff;background:#1c1942;border:3px solid var(--c);border-radius:18px;box-shadow:0 6px 0 var(--c),0 0 20px -4px var(--c);transition:transform .1s,box-shadow .1s}
-a:hover,a:focus-visible{transform:translateY(-3px)}
-a:active{transform:translateY(6px);box-shadow:0 0 20px var(--c)}
+a,.par{display:flex;align-items:center;gap:14px;padding:16px;text-align:left;text-decoration:none;color:#fff;background:#1c1942;border:3px solid var(--c);border-radius:18px;box-shadow:0 6px 0 var(--c),0 0 20px -4px var(--c)}
+a:active{transform:translateY(6px)}
 .ic{font-size:42px}
 .tx{flex:1}
 b{display:block;font-size:20px}
 small{color:#c4c1f0}
 .go{background:var(--c);color:#0d0b24;font-weight:800;border-radius:10px;padding:6px 10px}
+.par{display:block;margin-top:30px;--c:#facc15}
+summary{cursor:pointer;font-weight:800;font-size:20px}
+input,button{font:inherit;padding:10px;border-radius:10px;margin-top:10px;max-width:100%}
+li{margin:4px 0}
 footer{margin-top:36px;font-size:13px;color:#9d99d1}
 @keyframes bob{50%{transform:translateY(-8px)}}
-@media(prefers-reduced-motion:reduce){.hero{animation:none}a{transition:none}}
+@media(prefers-reduced-motion:reduce){.hero{animation:none}}
 </style></head><body><main>
 <div class="hero">🎮</div>
 <h1>Soutien scolaire</h1>
@@ -32,5 +35,39 @@ footer{margin-top:36px;font-size:13px;color:#9d99d1}
 <a href="anglais/index.html" style="--c:#f472b6"><span class="ic">🚀</span><span class="tx"><b>Anglais</b><small>Dictées 5ème</small></span><span class="go">JOUER ▶</span></a>
 <a href="physique-chimie/evaluation-chapitre4.html" style="--c:#4ade80"><span class="ic">🧪</span><span class="tx"><b>Physique-Chimie</b><small>Évaluation 5ème, chapitre 4</small></span><span class="go">JOUER ▶</span></a>
 </nav>
+<details class="par"><summary>👨‍👩‍👧 Espace parent</summary>
+<div id="login"><input type="password" id="code" inputmode="numeric" maxlength="8" placeholder="Code parental" autocomplete="off"> <button id="ok">OK</button></div>
+<p id="msg" role="status"></p>
+<ul id="suivi"></ul>
+</details>
 <footer>© 2026 Hamid AMEZIANI. Tous droits réservés.</footer>
-</main></body></html>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const unhex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
+async function kdf(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:unhex(salt),iterations:150000},k,256))}
+let essais=0,bloque=0;
+function ligne(t){const li=document.createElement('li');li.textContent=t;$('suivi').append(li)}
+function suivi(){
+ $('login').hidden=true;$('suivi').textContent='';
+ const E={encours:'en cours',terminee:'terminée, photo à envoyer',envoyee:'envoyée'};
+ for(const [id,s] of Object.entries(lire('dictees',{}))){
+  const m=id.match(/^(cp|f|e)(\d+)$/);if(!m)continue;
+  ligne({cp:'CP',f:'Français',e:'Anglais'}[m[1]]+', dictée '+m[2]+' : '+(E[s.status]||'commencée')+(s.note!=null?' ('+s.note+'/10)':''));
+ }
+ const ev=lire('eval:pc5-ch4',null);
+ if(ev)ligne('Physique-Chimie, chapitre 4 : '+(ev.fini?'terminée':'en cours'));
+ $('msg').textContent=$('suivi').children.length?'Suivi de cet appareil :':'Aucune activité sur cet appareil.';
+}
+$('ok').onclick=async()=>{
+ const v=$('code').value.trim();$('code').value='';
+ if(Date.now()<bloque){$('msg').textContent='Trop d’essais, attends 30 s.';return}
+ const c=lire('pin',null)||{salt:'b7e2f4a91c3d58e06a1f9d24c8b3e507',hash:'49d7db64f5b4aaded2a4baa0dc2f65278aee5b440518d980a250d897230c9a1f'};
+ if(await kdf(v,c.salt)===c.hash)return suivi();
+ if(++essais>=5){essais=0;bloque=Date.now()+30000}
+ $('msg').textContent='Code incorrect';
+};
+$('code').onkeydown=e=>{if(e.key==='Enter')$('ok').click()};
+</script></body></html>
