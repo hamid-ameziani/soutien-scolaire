@@ -14,7 +14,6 @@ a{color:#22d3ee}
 <input id="email" type="email" placeholder="E-mail" autocomplete="username">
 <input id="mdp" type="password" placeholder="Mot de passe" autocomplete="current-password">
 <button id="in">Se connecter</button>
-<button id="up">Créer le compte</button>
 </div>
 <div id="compte" hidden>
 <button id="sync">Synchroniser cet appareil</button>
@@ -58,10 +57,8 @@ async function synchroniser(){
 }
 
 function afficher(session){$('login').hidden=!!session;$('compte').hidden=!session}
-const ids=()=>({email:$('email').value.trim(),password:$('mdp').value});
-$('in').onclick=async()=>{const {error}=await sb.auth.signInWithPassword(ids());if(error)return dire(error.message);synchroniser()};
-$('up').onclick=async()=>{const {data,error}=await sb.auth.signUp(ids());dire(error?error.message:data.session?'Compte créé.':'Vérifie ta boîte mail pour confirmer le compte.')};
+$('in').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('mdp').value});if(error)return dire(error.message);$('mdp').value='';synchroniser()};
 $('sync').onclick=synchroniser;
 $('out').onclick=async()=>{await sb.auth.signOut();dire('Déconnecté.')};
-sb.auth.onAuthStateChange((_,s)=>afficher(s));
+sb.auth.onAuthStateChange((ev,s)=>{afficher(s);if(ev==='INITIAL_SESSION'&&s)setTimeout(synchroniser)});
 </script></body></html>

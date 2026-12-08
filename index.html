@@ -24,6 +24,7 @@ summary{cursor:pointer;font-weight:800;font-size:20px}
 input,button{font:inherit;padding:10px;border-radius:10px;margin-top:10px;max-width:100%}
 li{margin:4px 0}
 footer{margin-top:36px;font-size:13px;color:#9d99d1}
+footer a{display:inline;padding:0;border:0;background:none;box-shadow:none;color:#22d3ee}
 @keyframes bob{50%{transform:translateY(-8px)}}
 @media(prefers-reduced-motion:reduce){.hero{animation:none}}
 </style></head><body><main>
@@ -40,8 +41,9 @@ footer{margin-top:36px;font-size:13px;color:#9d99d1}
 <p id="msg" role="status"></p>
 <ul id="suivi"></ul>
 </details>
-<footer>© 2026 Hamid AMEZIANI. Tous droits réservés.</footer>
+<footer><p><a href="synchronisation.html">☁️ Compte famille</a></p>© 2026 Hamid AMEZIANI. Tous droits réservés.</footer>
 </main>
+<iframe src="synchronisation.html" hidden title="Synchronisation"></iframe>
 <script>
 const $=i=>document.getElementById(i);
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
