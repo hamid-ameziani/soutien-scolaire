@@ -130,4 +130,30 @@ I('go').onclick=()=>{
  const R=I('res');R.hidden=false;
  R.innerHTML=(nm?'<div class="mut">'+nm.replace(/[<>&]/g,'')+'</div>':'')+'<div class="big">'+f4(sc)+' / 20</div><p><b>'+ap+'</b></p><ul>'+rows.map(r=>'<li>Exercice '+r[0]+' : <b>'+f4(r[2])+' / '+r[3]+'</b>'+(r[2]<r[3]?' — à revoir : '+r[1].notion:' ✓')+'</li>').join('')+'</ul><p class="mut">Descends dans la page : les bonnes réponses sont indiquées sous chaque question.</p><button type="button" id="rt">Recommencer</button> <button type="button" class="g" id="pr">Imprimer</button>';
  I('rt').onclick=()=>location.reload();I('pr').onclick=()=>window.print();I('go').disabled=true;R.scrollIntoView({behavior:'smooth'})};
+</script>
+<script>
+(()=>{
+const KEY='eval:pc5-ch4',form=I('f'),champs=()=>document.querySelectorAll('#nom,#pre,#cls,#f select,#f input,#f textarea');
+let fini=false,sur=false;
+const bar=document.createElement('p');
+bar.innerHTML='<button type="button" class="g">⏸ Pause</button> <button type="button" class="g">🗑 Effacer tout</button> <span class="mut" role="status"></span>';
+form.before(bar);
+const [bp,br,etat]=bar.children;
+function save(){
+ const r={};champs().forEach(e=>r[e.id]=e.value);
+ try{localStorage.setItem(KEY,JSON.stringify({r,pts:G.pts,fini}));etat.textContent='💾 Enregistré'}
+ catch{etat.textContent='⚠️ Sauvegarde impossible'}
+}
+function effacer(){try{localStorage.removeItem(KEY)}catch{}location.reload()}
+let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(S&&S.r){champs().forEach(e=>{if(e.id in S.r)e.value=S.r[e.id]});G.pts=S.pts||{};drawG();etat.textContent='👋 Réponses retrouvées'}
+document.querySelector('main').addEventListener('input',save);
+document.querySelector('main').addEventListener('change',save);
+I('gsvg').addEventListener('pointerdown',save);
+I('gclr').addEventListener('click',save);
+I('go').addEventListener('click',()=>{fini=true;save();bp.disabled=true;form.hidden=false;I('rt').onclick=effacer});
+bp.onclick=()=>{save();form.hidden=!form.hidden;bp.textContent=form.hidden?'▶ Reprendre':'⏸ Pause'};
+br.onclick=()=>{if(sur)effacer();else{sur=true;br.textContent='Confirmer l’effacement'}};
+if(S&&S.fini)I('go').click();
+})();
 </script></body></html>
