@@ -27,7 +27,7 @@ const sb=supabase.createClient('https://ohedjuvujpqjbngkrbsp.supabase.co','sb_pu
 const $=i=>document.getElementById(i);
 const dire=t=>$('msg').textContent=t;
 const lire=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
-const CLES=['dictees','eval:pc5-ch4'];
+const CLES=['dictees','eval:pc5-ch4','eval:m5-rel'];
 const rang=s=>!s?0:s.note!=null?4:({encours:1,terminee:2,envoyee:3}[s.status]||0);
 
 // En cas de différence, on garde l'état le plus avancé.
