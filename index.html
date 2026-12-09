@@ -34,6 +34,7 @@ footer a{display:inline;padding:0;border:0;background:none;box-shadow:none;color
 <nav>
 <a href="francais/index.html" style="--c:#22d3ee"><span class="ic">🐉</span><span class="tx"><b>Français</b><small>Dictées 5ème et CP</small></span><span class="go">JOUER ▶</span></a>
 <a href="anglais/index.html" style="--c:#f472b6"><span class="ic">🚀</span><span class="tx"><b>Anglais</b><small>Dictées 5ème</small></span><span class="go">JOUER ▶</span></a>
+<a href="math/evaluation-decimaux-relatifs.html" style="--c:#fb923c"><span class="ic">📐</span><span class="tx"><b>Mathématiques</b><small>Évaluation 5ème, décimaux et relatifs</small></span><span class="go">JOUER ▶</span></a>
 <a href="physique-chimie/evaluation-chapitre4.html" style="--c:#4ade80"><span class="ic">🧪</span><span class="tx"><b>Physique-Chimie</b><small>Évaluation 5ème, chapitre 4</small></span><span class="go">JOUER ▶</span></a>
 </nav>
 <details class="par"><summary>👨‍👩‍👧 Espace parent</summary>
@@ -59,6 +60,8 @@ function suivi(){
   const m=id.match(/^(cp|f|e)(\d+)$/);if(!m)continue;
   ligne({cp:'CP',f:'Français',e:'Anglais'}[m[1]]+', dictée '+m[2]+' : '+(E[s.status]||'commencée')+(s.note!=null?' ('+s.note+'/10)':''));
  }
+ const ma=lire('eval:m5-rel',null);
+ if(ma)ligne('Mathématiques, décimaux et relatifs : '+(ma.fini?'terminée':'en cours'));
  const ev=lire('eval:pc5-ch4',null);
  if(ev)ligne('Physique-Chimie, chapitre 4 : '+(ev.fini?'terminée':'en cours'));
  $('msg').textContent=$('suivi').children.length?'Suivi de cet appareil :':'Aucune activité sur cet appareil.';
