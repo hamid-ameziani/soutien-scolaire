@@ -22,9 +22,14 @@ small{color:#c4c1f0}
 .par{display:block;margin-top:30px;--c:#facc15}
 summary{cursor:pointer;font-weight:800;font-size:20px}
 input,button{font:inherit;padding:10px;border-radius:10px;margin-top:10px;max-width:100%}
-li{margin:4px 0}
+#login input{display:block;width:100%}
+.par button{margin-right:6px}
+.par a{display:inline;padding:0;border:0;background:none;box-shadow:none;color:#22d3ee;text-decoration:underline}
+.par h3{margin:18px 0 6px;font-size:18px}
+.it{padding:8px 0;border-top:1px solid #3a3670}
+.par img{max-width:100%;border-radius:10px;margin-top:6px}
+.tx2{color:#c4c1f0;font-size:15px}
 footer{margin-top:36px;font-size:13px;color:#9d99d1}
-footer a{display:inline;padding:0;border:0;background:none;box-shadow:none;color:#22d3ee}
 @keyframes bob{50%{transform:translateY(-8px)}}
 @media(prefers-reduced-motion:reduce){.hero{animation:none}}
 </style></head><body><main>
@@ -37,42 +42,138 @@ footer a{display:inline;padding:0;border:0;background:none;box-shadow:none;color
 <a href="math/evaluation-decimaux-relatifs.html" style="--c:#fb923c"><span class="ic">📐</span><span class="tx"><b>Mathématiques</b><small>Évaluation 5ème, décimaux et relatifs</small></span><span class="go">JOUER ▶</span></a>
 <a href="physique-chimie/evaluation-chapitre4.html" style="--c:#4ade80"><span class="ic">🧪</span><span class="tx"><b>Physique-Chimie</b><small>Évaluation 5ème, chapitre 4</small></span><span class="go">JOUER ▶</span></a>
 </nav>
-<details class="par"><summary>👨‍👩‍👧 Espace parent</summary>
-<div id="login"><input type="password" id="code" inputmode="numeric" maxlength="8" placeholder="Code parental" autocomplete="off"> <button id="ok">OK</button></div>
+<details class="par" id="par"><summary>👨‍👩‍👧 Espace parent</summary>
+<div id="login">
+<input type="email" id="email" placeholder="E-mail du compte famille" autocomplete="username">
+<input type="password" id="mdp" placeholder="Mot de passe du compte famille" autocomplete="current-password">
+<button id="ok">Entrer</button> <button id="chg" hidden>Changer de compte</button>
+</div>
 <p id="msg" role="status"></p>
-<ul id="suivi"></ul>
+<div id="espace" hidden>
+<button id="sync">🔄 Synchroniser</button><button id="lock">🔒 Verrouiller</button><button id="out">Se déconnecter</button>
+<div id="liste"></div>
+</div>
 </details>
-<footer><p><a href="synchronisation.html">☁️ Compte famille</a></p>© 2026 Hamid AMEZIANI. Tous droits réservés.</footer>
+<footer>© 2026 Hamid AMEZIANI. Tous droits réservés.</footer>
 </main>
-<iframe src="synchronisation.html" hidden title="Synchronisation"></iframe>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="dictees.js"></script>
 <script>
+// La clé "publishable" est publique : les données sont protégées par les règles RLS.
+const sb=window.supabase?supabase.createClient('https://ohedjuvujpqjbngkrbsp.supabase.co','sb_publishable_IM9Z-xPQHqlCNxDO1LoT3g_avBLtrvo'):null;
 const $=i=>document.getElementById(i);
+const dire=t=>{$('msg').textContent=t};
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-const unhex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
-async function kdf(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:unhex(salt),iterations:150000},k,256))}
-let essais=0,bloque=0;
-function ligne(t){const li=document.createElement('li');li.textContent=t;$('suivi').append(li)}
-function suivi(){
- $('login').hidden=true;$('suivi').textContent='';
- const E={encours:'en cours',terminee:'terminée, photo à envoyer',envoyee:'envoyée'};
- for(const [id,s] of Object.entries(lire('dictees',{}))){
-  const m=id.match(/^(cp|f|e)(\d+)$/);if(!m)continue;
-  ligne({cp:'CP',f:'Français',e:'Anglais'}[m[1]]+', dictée '+m[2]+' : '+(E[s.status]||'commencée')+(s.note!=null?' ('+s.note+'/10)':''));
- }
- const ma=lire('eval:m5-rel',null);
- if(ma)ligne('Mathématiques, décimaux et relatifs : '+(ma.fini?'terminée':'en cours'));
- const ev=lire('eval:pc5-ch4',null);
- if(ev)ligne('Physique-Chimie, chapitre 4 : '+(ev.fini?'terminée':'en cours'));
- $('msg').textContent=$('suivi').children.length?'Suivi de cet appareil :':'Aucune activité sur cet appareil.';
+const CLES=['dictees','eval:pc5-ch4','eval:m5-rel'];
+const rang=s=>!s?0:s.note!=null?4:({encours:1,terminee:2,envoyee:3}[s.status]||0);
+const E={encours:'en cours',terminee:'terminée, photo à envoyer',envoyee:'photo envoyée'};
+const EV=[['eval:m5-rel','Mathématiques, décimaux et relatifs','math/evaluation-decimaux-relatifs.html'],['eval:pc5-ch4','Physique-Chimie, chapitre 4','physique-chimie/evaluation-chapitre4.html']];
+let essais=0,bloque=0;const ouv={},corr={};
+
+// En cas de différence, on garde l'état le plus avancé.
+function fusion(cle,local,distant){
+  if(!local)return distant;
+  if(!distant)return local;
+  if(cle!=='dictees')return distant.fini&&!local.fini?distant:local;
+  const r={...distant};
+  for(const [id,s] of Object.entries(local))if(rang(s)>=rang(r[id]))r[id]=s;
+  return r;
 }
+
+async function synchroniser(silencieux){
+  if(!sb)return;
+  if(!silencieux)dire('Synchronisation…');
+  try{
+    const {data,error}=await sb.from('progression').select('cle,valeur');
+    if(error)throw error;
+    for(const cle of CLES){
+      const v=fusion(cle,lire(cle,null),data.find(l=>l.cle===cle)?.valeur);
+      if(!v)continue;
+      localStorage.setItem(cle,JSON.stringify(v));
+      const {error:e}=await sb.from('progression').upsert({cle,valeur:v,updated_at:new Date().toISOString()},{onConflict:'user_id,cle'});
+      if(e)throw e;
+    }
+    if(!silencieux)dire('Appareil synchronisé ✅');
+  }catch(e){if(!silencieux)dire('Échec : '+e.message)}
+  if(!$('espace').hidden)afficher();
+}
+
+function el(t,txt,cl){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cl)e.className=cl;return e}
+
+function noter(id,f){
+  const S=lire('dictees',{});
+  S[id]={...(S[id]||{}),fautes:f,note:Math.max(0,10-f)};
+  try{localStorage.setItem('dictees',JSON.stringify(S))}catch{dire('Mémoire pleine : note non enregistrée.');return}
+  ouv[id]=false;delete corr[id];afficher();synchroniser();
+}
+
+function dictee(d,s){
+  const it=el('div',null,'it');
+  it.append(el('div',d.titre+' : '+(E[s.status]||'pas commencée')+(s.note!=null?' — note '+s.note+'/10':'')));
+  if(s.status){
+    const b=el('button',ouv[d.id]?'Fermer':'Réponse et note');
+    b.onclick=()=>{ouv[d.id]=!ouv[d.id];afficher()};it.append(b);
+    if(ouv[d.id]){
+      const f=corr[d.id]??s.fautes??0,p=el('div');
+      p.append(el('p','Texte : '+d.txt,'tx2'));
+      if(/^(data:image\/|https:\/\/)/.test(s.photo||'')){const im=document.createElement('img');im.src=s.photo;im.alt='Photo de la dictée';p.append(im)}
+      else p.append(el('p','Pas encore de photo.','tx2'));
+      const b1=el('button','Faute (−1)');b1.onclick=()=>{corr[d.id]=f+1;afficher()};
+      const b2=el('button','Annuler');b2.onclick=()=>{corr[d.id]=Math.max(0,f-1);afficher()};
+      const b3=el('button','Valider la note');b3.onclick=()=>noter(d.id,f);
+      p.append(b1,b2,el('p',f+' faute(s) → '+Math.max(0,10-f)+'/10'),b3);
+      it.append(p);
+    }
+  }
+  return it;
+}
+
+function evaluation(k,t,u){
+  const e=lire(k,null),it=el('div',null,'it');
+  const nb=e?Object.entries(e.r||{}).filter(([q,v])=>/^x/.test(q)&&String(v).trim()).length:0;
+  const etat=!e?'pas commencée':e.fini?'terminée':'en cours ('+nb+' réponse(s) saisie(s))';
+  it.append(el('div',t+' : '+etat));
+  if(e){const a=el('a',e.fini?'Voir la copie corrigée et la note ›':'Voir les réponses ›');a.href=u;it.append(a)}
+  return it;
+}
+
+function afficher(){
+  const box=$('liste'),S=lire('dictees',{});box.textContent='';
+  for(const [m,t] of [['CP','Dictées CP'],['Français','Dictées de français 5ème'],['Anglais','Dictées d’anglais 5ème']]){
+    box.append(el('h3',t));
+    for(const d of D.filter(x=>x.niv.includes(m)))box.append(dictee(d,S[d.id]||{}));
+  }
+  box.append(el('h3','Évaluations'));
+  for(const [k,t,u] of EV)box.append(evaluation(k,t,u));
+}
+
+function verrouiller(){$('espace').hidden=true;$('login').hidden=false;$('mdp').value='';dire('')}
+
 $('ok').onclick=async()=>{
- const v=$('code').value.trim();$('code').value='';
- if(Date.now()<bloque){$('msg').textContent='Trop d’essais, attends 30 s.';return}
- const c=lire('pin',null)||{salt:'b7e2f4a91c3d58e06a1f9d24c8b3e507',hash:'49d7db64f5b4aaded2a4baa0dc2f65278aee5b440518d980a250d897230c9a1f'};
- if(await kdf(v,c.salt)===c.hash)return suivi();
- if(++essais>=5){essais=0;bloque=Date.now()+30000}
- $('msg').textContent='Code incorrect';
+  if(!sb)return dire('Connexion indisponible (hors ligne ?).');
+  if(Date.now()<bloque)return dire('Trop d’essais, attends 30 s.');
+  const email=$('email').value.trim(),mdp=$('mdp').value;$('mdp').value='';
+  if(!email||!mdp)return dire('Saisis l’e-mail et le mot de passe du compte famille.');
+  dire('Vérification…');
+  const {error}=await sb.auth.signInWithPassword({email,password:mdp});
+  if(error){
+    if(++essais>=5){essais=0;bloque=Date.now()+30000}
+    return dire(error.status===400||/invalid/i.test(error.message)?'E-mail ou mot de passe incorrect.':'Connexion impossible : '+error.message);
+  }
+  essais=0;dire('');$('login').hidden=true;$('espace').hidden=false;afficher();synchroniser();
 };
-$('code').onkeydown=e=>{if(e.key==='Enter')$('ok').click()};
+$('mdp').onkeydown=$('email').onkeydown=e=>{if(e.key==='Enter')$('ok').click()};
+$('sync').onclick=()=>synchroniser();
+$('lock').onclick=verrouiller;
+$('out').onclick=async()=>{await sb.auth.signOut();verrouiller();dire('Déconnecté de cet appareil.')};
+$('chg').onclick=async()=>{await sb.auth.signOut();dire('')};
+$('par').addEventListener('toggle',()=>{if(!$('par').open)verrouiller()});
+
+// Une session reste ouverte sur l'appareil pour synchroniser, mais l'espace parent demande toujours le mot de passe.
+if(sb)sb.auth.onAuthStateChange((ev,s)=>{setTimeout(()=>{
+  const em=s&&s.user&&s.user.email;
+  if(em){$('email').value=em;$('email').hidden=true;$('chg').hidden=false}
+  else{$('email').hidden=false;$('chg').hidden=true;if(ev==='SIGNED_OUT')$('email').value=''}
+  if(ev==='INITIAL_SESSION'&&s)synchroniser(true);
+})});
 </script></body></html>

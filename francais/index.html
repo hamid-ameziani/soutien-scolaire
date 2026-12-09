@@ -30,53 +30,24 @@ button.sm{padding:8px 12px;font-size:14px}
 .b.encours{background:var(--warn)}.b.terminee{background:var(--ac)}.b.envoyee{background:var(--ok)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;grid-column:1/-1;margin-top:8px}
 img{max-width:100%;border-radius:14px;margin-top:6px}
-input[type=password]{font:inherit;font-size:18px;padding:11px;border-radius:14px;border:2px solid var(--bd);background:var(--card);color:var(--tx);width:170px;text-align:center;letter-spacing:4px}
-#pin,#adm{display:none;margin-bottom:12px;gap:8px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,30px);background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:16px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;max-width:90vw;text-align:center;z-index:60}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 #cf{position:fixed;inset:0;pointer-events:none;z-index:50}
 @media(prefers-reduced-motion:reduce){.mas{animation:none}}
 </style></head><body data-e="fr">
 <main><p><a href="../index.html" style="color:inherit;font-weight:700">← Accueil</a></p>
-<header class="hd"><div class="mas" id="mas">🦊</div><div class="hi"><h1 id="ttl">Salut champion !</h1><div class="sub" id="cnt"></div></div><button class="g sm" id="mode">👨‍👩‍👧 Parents</button></header>
-<div id="pin" class="row" style="display:none"><input type="password" id="pinv" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Code parental"><button id="pinok">OK</button></div>
-<div id="adm"><button class="g sm" id="chg">🔑 Changer le code</button></div>
+<header class="hd"><div class="mas" id="mas">🦊</div><div class="hi"><h1 id="ttl">Salut champion !</h1><div class="sub" id="cnt"></div></div></header>
 <div class="prog"><div class="bar"><i id="bar"></i></div><div id="stars"></div></div>
 <div id="tabs"><button data-e="fr">📖 Français 5ème</button><button class="g" data-e="cp">🌈 CP</button></div>
 <div id="list"></div>
 </main>
 <canvas id="cf"></canvas><div class="toast" id="toast"></div>
+<script src="../dictees.js"></script>
 <script>
-const D=[
-{id:'cp1',niv:'CP',lang:'fr-FR',titre:'Dictée 1 : les mots simples',txt:'Le chat dort sur le lit. Papa lit un livre. Maman mange une pomme rouge.'},
-{id:'f1',niv:'5ème · Français',lang:'fr-FR',titre:'Dictée 1 : les expansions nominales et l’imparfait',txt:'Dans le jardin de mon grand-père, les vieux pommiers fleurissaient chaque printemps. Un petit chat roux, au pelage soyeux, dormait paisiblement sous le banc de pierre, pendant que les oiseaux chantaient joyeusement dans les branches. Mon grand-père arrosait ses rosiers avec un grand arrosoir en métal. Il portait un chapeau de paille usé et fredonnait une vieille chanson de son enfance. Nous aimions passer de longues après-midi dans ce jardin, où le temps semblait s’être arrêté.'},
-{id:'f2',niv:'5ème · Français',lang:'fr-FR',titre:'Dictée 2 : le passé composé et les accords',txt:'Hier, les enfants sont rentrés tard de l’école. Ils ont mangé les gâteaux que leur mère avait préparés, puis ils sont montés dans leur chambre. Les filles se sont assises sur le tapis et elles ont rangé les jouets qu’elles avaient sortis le matin. Pendant ce temps, leur père est revenu du marché avec des fruits et des légumes frais. La famille s’est enfin réunie autour de la table, et chacun a raconté la journée qu’il avait passée.'},
-{id:'f3',niv:'5ème · Français',lang:'fr-FR',titre:'Dictée 3 : le présent et les accords',txt:'Les élèves de la classe préparent une exposition sur les métiers d’autrefois. Chacun apporte ses dessins, ses photos et quelques objets anciens que sa famille lui a prêtés. Le professeur les accroche sur le mur du couloir et il vérifie que les étiquettes sont bien lisibles. Les visiteurs arrivent en fin d’après-midi : ils regardent attentivement chaque panneau et posent beaucoup de questions. Les organisateurs, fiers de leur travail, répondent avec le sourire.'},
-{id:'f4',niv:'5ème · Français',lang:'fr-FR',titre:'Dictée 4 : le futur simple',txt:'Demain, nous partirons tôt pour la campagne. Tu prendras ton sac à dos, ta casquette et une bouteille d’eau, et nous irons cueillir des fruits avant que la pluie ne tombe. Les enfants courront dans les prés pendant que les parents prépareront le pique-nique sous un grand chêne. Si le temps le permet, nous marcherons jusqu’à la rivière et nous verrons peut-être des canards. Le soir, nous rentrerons fatigués, mais heureux de notre journée.'},
-{id:'f5',niv:'5ème · Français',lang:'fr-FR',titre:'Dictée 5 : l’accord de l’adjectif',txt:'Les longues vagues bleues frappaient les rochers noirs avec une force impressionnante. Des mouettes blanches tournoyaient au-dessus de la plage déserte, et leurs cris aigus résonnaient dans l’air salé. Au loin, une petite barque rouge se balançait doucement sur l’eau agitée. Les vieilles maisons de pierre, serrées les unes contre les autres, résistaient au vent froid de l’hiver. Sur le sable humide, de minuscules crabes cherchaient un abri derrière les algues brunes.'},
-{id:'f6',niv:'5ème · Français',lang:'fr-FR',titre:'Dictée 6 : a / à et et / est',txt:'Il a posé son sac à côté de la porte. Léa est arrivée et elle a salué tout le monde. Elle a ouvert son cahier et elle est allée au tableau pour écrire la date. Son voisin est un garçon timide qui a toujours son stylo à la main. Ils ont travaillé ensemble à la leçon, et le professeur est content de leur effort. À la récréation, Léa a proposé à ses amis de jouer au ballon : la partie est vite commencée.'},
-{id:'f7',niv:'5ème · Français',lang:'fr-FR',titre:'Dictée 7 : le passé simple',txt:'Le chevalier traversa la forêt sombre. Soudain, un dragon surgit et rugit. Il brandit son épée et courut vers lui. La bête cracha un immense jet de flammes, mais le chevalier se protégea derrière son bouclier. Il bondit, frappa de toutes ses forces et le monstre s’effondra dans un grand fracas. Le héros reprit son souffle, puis il remonta sur son cheval. Les habitants du village l’accueillirent avec des cris de joie et lui offrirent un grand festin.'},
-{id:'cp2',niv:'CP',lang:'fr-FR',titre:'Dictée 2 : au parc',txt:'Le soleil brille. Les enfants jouent dans le parc.'},
-{id:'cp3',niv:'CP',lang:'fr-FR',titre:'Dictée 3 : le petit chien',txt:'Ma sœur a un petit chien. Il aime courir dans le jardin.'},
-{id:'cp4',niv:'CP',lang:'fr-FR',titre:'Dictée 4 : le vélo',txt:'Tom prend son vélo. Il va à l’école avec papa.'},
-{id:'cp5',niv:'CP',lang:'fr-FR',titre:'Dictée 5 : la ferme',txt:'La vache mange de l’herbe verte. Le fermier trait la vache.'},
-{id:'cp6',niv:'CP',lang:'fr-FR',titre:'Dictée 6 : la pluie',txt:'Il pleut ce matin. Léa met ses bottes et son manteau.'},
-{id:'cp7',niv:'CP',lang:'fr-FR',titre:'Dictée 7 : la pêche',txt:'Mon papi pêche un gros poisson. Nous mangeons ce soir.'},
-{id:'cp8',niv:'CP',lang:'fr-FR',titre:'Dictée 8 : la forêt',txt:'Dans la forêt, il y a des arbres et des oiseaux. Un lapin saute.'},
-{id:'cp9',niv:'CP',lang:'fr-FR',titre:'Dictée 9 : chez mamie',txt:'Le dimanche, nous allons chez mamie. Elle fait un gâteau au chocolat.'},
-{id:'cp10',niv:'CP',lang:'fr-FR',titre:'Dictée 10 : la classe',txt:'La maîtresse écrit sur le tableau. Les élèves copient avec leur stylo.'}];
-
-/* ---- Code parental : jamais stocké en clair (PBKDF2-SHA256 + sel, 150 000 itérations) ---- */
-const SALT0='b7e2f4a91c3d58e06a1f9d24c8b3e507',HASH0='49d7db64f5b4aaded2a4baa0dc2f65278aee5b440518d980a250d897230c9a1f',IT=150000;
-const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-const unhex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
-async function kdf(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:unhex(salt),iterations:IT},k,256))}
-async function checkPin(p){const c=LS.get('pin',null)||{salt:SALT0,hash:HASH0};return(await kdf(p,c.salt))===c.hash}
-
 const $=s=>document.querySelector(s),ST={encours:'En cours',terminee:'Terminée',envoyee:'Envoyée'};
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 const HAS=typeof claude!=='undefined'&&claude&&typeof claude.use==='function';
-let esp='fr',S={},parent=false,col=null,corr={},open={},pm='login',fails=0,sid=0,tt;
+let esp='fr',S={},col=null,sid=0,tt;
 const NOM={fr:'Français',en:'Anglais',cp:'CP'},MAS={fr:'🦊',en:'🐼',cp:'🐣'};
 
 function toast(t,ms=4000){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms)}
@@ -94,10 +65,9 @@ async function send(id,f){toast('Envoi de la photo… ⏳',8000);try{const b=awa
 
 function render(){document.body.dataset.e=esp;const L=$('#list');L.innerHTML='';
  const Ds=D.filter(d=>d.niv.includes(NOM[esp])),n=Ds.filter(d=>S[d.id]?.status==='envoyee').length;
- $('#mas').textContent=parent?'🧑‍🏫':MAS[esp];$('#ttl').textContent=parent?'Espace parent':'Salut champion !';
+ $('#mas').textContent=MAS[esp];$('#ttl').textContent='Salut champion !';
  $('#cnt').textContent=NOM[esp]+' · '+n+' faite(s) · '+(Ds.length-n)+' à faire';
  $('#bar').style.width=(Ds.length?n/Ds.length*100:0)+'%';$('#stars').textContent='⭐'.repeat(n)+'☆'.repeat(Ds.length-n);
- $('#adm').style.display=parent?'flex':'none';
  document.querySelectorAll('#tabs button').forEach(b=>b.className=b.dataset.e===esp?'':'g');
  Ds.forEach(d=>{const s=S[d.id]||{},c=document.createElement('div');c.className='card';
   const ic=document.createElement('div');ic.className='ic';ic.textContent={encours:'✏️',terminee:'📷',envoyee:'✅'}[s.status]||'🎯';
@@ -107,35 +77,13 @@ function render(){document.body.dataset.e=esp;const L=$('#list');L.innerHTML='';
   c.append(ic,h);
   const r=document.createElement('div');r.className='row';
   const btn=(t,f,g)=>{const b=document.createElement('button');b.textContent=t;if(g)b.className='g';b.onclick=f;r.append(b)};
-  if(!parent){
-   if(!s.status)btn('▶ C’est parti !',()=>{say(d);save(d.id,{status:'encours',startedAt:Date.now()})});
-   if(s.status==='encours'){btn('🔊 Réécouter',()=>say(d),1);btn('✓ J’ai terminé',()=>{stopSay();save(d.id,{status:'terminee'});toast('Super ! Prends ta feuille en photo 📸')})}
-   if(s.status==='terminee'){const l=document.createElement('label');l.className='btn';l.textContent='📷 Photographier et envoyer';const i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','environment');i.hidden=true;i.onchange=()=>i.files[0]&&send(d.id,i.files[0]);l.append(i);r.append(l)}
-  }else if(s.status){btn(open[d.id]?'Fermer':'Corriger',()=>{open[d.id]=!open[d.id];render()},1)}
+  if(!s.status)btn('▶ C’est parti !',()=>{say(d);save(d.id,{status:'encours',startedAt:Date.now()})});
+  if(s.status==='encours'){btn('🔊 Réécouter',()=>say(d),1);btn('✓ J’ai terminé',()=>{stopSay();save(d.id,{status:'terminee'});toast('Super ! Prends ta feuille en photo 📸')})}
+  if(s.status==='terminee'){const l=document.createElement('label');l.className='btn';l.textContent='📷 Photographier et envoyer';const i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','environment');i.hidden=true;i.onchange=()=>i.files[0]&&send(d.id,i.files[0]);l.append(i);r.append(l)}
   if(r.children.length)c.append(r);
-  if(parent&&open[d.id]){const p=document.createElement('div');p.className='row';const f=corr[d.id]??s.fautes??0;
-   const tx=document.createElement('div');tx.className='mut';tx.style.width='100%';tx.textContent='Texte : '+d.txt;p.append(tx);
-   if(s.photo){const im=document.createElement('img');im.src=s.photo;p.append(im)}else{const m=document.createElement('div');m.className='mut';m.textContent='Pas encore de photo.';p.append(m)}
-   const b1=document.createElement('button');b1.textContent='Faute (−1)';b1.onclick=()=>{corr[d.id]=f+1;render()};
-   const b2=document.createElement('button');b2.className='g';b2.textContent='Annuler';b2.onclick=()=>{corr[d.id]=Math.max(0,f-1);render()};
-   const nt=document.createElement('span');nt.className='t';nt.textContent=f+' faute(s) → '+Math.max(0,10-f)+'/10';
-   const b3=document.createElement('button');b3.textContent='Valider la note';b3.onclick=()=>{save(d.id,{fautes:f,note:Math.max(0,10-f)});open[d.id]=false;delete corr[d.id];render()};
-   p.append(b1,b2,nt,b3);c.append(p)}
   L.append(c)})}
 
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{esp=b.dataset.e;render()});
-function showPin(mode){pm=mode;const p=$('#pin');$('#pinv').placeholder=mode==='change'?'Nouveau code':'Code parental';p.style.display='flex';$('#pinv').value='';$('#pinv').focus()}
-$('#mode').onclick=()=>{if(parent){parent=false;$('#mode').textContent='👨‍👩‍👧 Parents';render();return}
- const p=$('#pin');if(p.style.display==='flex'&&pm==='login')p.style.display='none';else showPin('login')};
-$('#chg').onclick=()=>showPin('change');
-$('#pinv').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pinok').click()});
-$('#pinok').onclick=async()=>{const v=$('#pinv').value.trim();$('#pinv').value='';
- if(!(window.crypto&&crypto.subtle)){toast('Chiffrement indisponible : ouvre la page en https.');return}
- if(pm==='change'){if(!parent)return;if(!/^\d{4,8}$/.test(v)){toast('Choisis 4 à 8 chiffres');return}
-  const salt=hex(crypto.getRandomValues(new Uint8Array(16)));LS.set('pin',{salt,hash:await kdf(v,salt)});pm='login';$('#pin').style.display='none';toast('Nouveau code enregistré 🔐');return}
- const lock=LS.get('lock',0);if(Date.now()<lock){toast('Trop d’essais. Réessaie dans '+Math.ceil((lock-Date.now())/1000)+' s');return}
- if(await checkPin(v)){fails=0;parent=true;$('#mode').textContent='🧒 Espace enfant';$('#pin').style.display='none';render()}
- else{fails++;if(fails>=5){fails=0;LS.set('lock',Date.now()+30000);toast('Trop d’essais : attends 30 s')}else toast('Code incorrect')}};
 
 (async()=>{S=LS.get('dictees',{});render();if(!HAS)return;
  try{const db=await claude.use('db');if(!db)return;col=db.collection('dictees');col.onSnapshot(q=>{S={};q.docs.forEach(x=>S[x.id]=x.data());render()},e=>toast('Chargement impossible : '+e.message))}
