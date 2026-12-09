@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Synchronisation</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0 auto;max-width:420px;padding:24px 16px;background:#0d0b24;color:#fff;font:17px/1.5 system-ui,sans-serif}
+input,button{font:inherit;width:100%;box-sizing:border-box;padding:12px;margin-top:10px;border-radius:10px}
+a{color:#22d3ee}
+</style></head><body>
+<p><a href="index.html">← Accueil</a></p>
+<h1>Compte famille</h1>
+<div id="login">
+<input id="email" type="email" placeholder="E-mail" autocomplete="username">
+<input id="mdp" type="password" placeholder="Mot de passe" autocomplete="current-password">
+<button id="in">Se connecter</button>
+</div>
+<div id="compte" hidden>
+<button id="sync">Synchroniser cet appareil</button>
+<button id="out">Se déconnecter</button>
+</div>
+<p id="msg" role="status"></p>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// La clé "publishable" est publique : les données sont protégées par les règles RLS.
+const sb=supabase.createClient('https://ohedjuvujpqjbngkrbsp.supabase.co','sb_publishable_IM9Z-xPQHqlCNxDO1LoT3g_avBLtrvo');
+const $=i=>document.getElementById(i);
+const dire=t=>$('msg').textContent=t;
+const lire=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const CLES=['dictees','eval:pc5-ch4'];
+const rang=s=>!s?0:s.note!=null?4:({encours:1,terminee:2,envoyee:3}[s.status]||0);
+
+// En cas de différence, on garde l'état le plus avancé.
+function fusion(cle,local,distant){
+  if(!local)return distant;
+  if(!distant)return local;
+  if(cle!=='dictees')return distant.fini&&!local.fini?distant:local;
+  const r={...distant};
+  for(const [id,s] of Object.entries(local))if(rang(s)>=rang(r[id]))r[id]=s;
+  return r;
+}
+
+async function synchroniser(){
+  dire('Synchronisation…');
+  try{
+    const {data,error}=await sb.from('progression').select('cle,valeur');
+    if(error)throw error;
+    for(const cle of CLES){
+      const v=fusion(cle,lire(cle),data.find(l=>l.cle===cle)?.valeur);
+      if(!v)continue;
+      localStorage.setItem(cle,JSON.stringify(v));
+      const {error:e}=await sb.from('progression').upsert({cle,valeur:v,updated_at:new Date().toISOString()},{onConflict:'user_id,cle'});
+      if(e)throw e;
+    }
+    dire('Appareil synchronisé ✅');
+  }catch(e){dire('Échec : '+e.message)}
+}
+
+function afficher(session){$('login').hidden=!!session;$('compte').hidden=!session}
+$('in').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('mdp').value});if(error)return dire(error.message);$('mdp').value='';synchroniser()};
+$('sync').onclick=synchroniser;
+$('out').onclick=async()=>{await sb.auth.signOut();dire('Déconnecté.')};
+sb.auth.onAuthStateChange((ev,s)=>{afficher(s);if(ev==='INITIAL_SESSION'&&s)setTimeout(synchroniser)});
+</script></body></html>
