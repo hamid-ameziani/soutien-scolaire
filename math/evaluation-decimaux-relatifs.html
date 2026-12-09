@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e8590c">
+<title>Évaluation 5ème – Nombres décimaux et relatifs</title>
+<style>
+:root{--bg:#fff8f1;--card:#fff;--tx:#2a2540;--mut:#6f6a86;--bd:#f0dfd0;--ac:#e8590c;--ok:#12b886;--ko:#e03131;--mid:#f59f00;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1722;--card:#292333;--tx:#f5f1ff;--mut:#b9b2d0;--bd:#443b57;--ac:#ff8a4c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.5 ui-rounded,"Segoe UI",system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom))}
+main{max-width:760px;margin:0 auto}
+h1{font-size:25px;margin:4px 0}h2{font-size:20px;margin:0 0 8px}.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:16px;margin:14px 0}
+.id{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+input,select{font:inherit;padding:9px 10px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx);max-width:100%}
+input.num{width:120px}
+.q{padding:10px 12px;margin:8px 0;border-radius:14px;border:2px solid transparent;background:rgba(232,89,12,.07)}
+.q label{display:block;font-weight:600;margin-bottom:6px}
+.q.ok{border-color:var(--ok)}.q.ko{border-color:var(--ko)}.q.mid{border-color:var(--mid)}
+.fb{font-size:15px;margin-top:6px}.q.ok .fb{color:var(--ok)}.q.ko .fb{color:var(--ko)}.q.mid .fb{color:var(--mid)}
+button{font:inherit;font-weight:700;border:0;border-radius:16px;padding:13px 22px;background:var(--ac);color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+button:active{transform:translateY(3px);box-shadow:none}button.g{background:var(--card);color:var(--ac);border:2px solid var(--bd);box-shadow:none}
+button:disabled{opacity:.5}
+svg{width:100%;height:auto;background:var(--card);border:2px solid var(--bd);border-radius:12px;touch-action:manipulation;cursor:crosshair}
+.gt{fill:var(--tx);font-size:13px}.gl{stroke:var(--tx);stroke-width:1.5}
+.pf{fill:var(--tx)}.pt{fill:var(--ac)}.pok{fill:var(--ok)}.pko{fill:var(--ko)}.cib{fill:none;stroke:var(--ok);stroke-width:3;stroke-dasharray:4 3}
+#res{text-align:center;border-color:var(--ac)}#res .big{font-size:46px;font-weight:800;color:var(--ac)}
+#res ul{text-align:left;margin:10px auto;max-width:520px;padding-left:20px}
+@media print{button,.id input{display:none}body{background:#fff}}
+</style></head><body><main><p><a href="../index.html" style="color:inherit;font-weight:700">← Accueil</a></p>
+<header><div class="mut">Mathématiques · 5ème · 45 min · 20 points</div>
+<h1>📐 Nombres décimaux et nombres relatifs</h1>
+<div class="id"><input id="nom" placeholder="Nom"><input id="pre" placeholder="Prénom"><input id="cls" placeholder="Classe" size="8"></div></header>
+<section id="res" class="card" hidden></section>
+<form id="f" onsubmit="return false"><div id="ex"></div>
+<div style="text-align:center;margin:18px 0"><button id="go">Envoyer ✉️</button></div></form>
+<p class="mut" style="text-align:center">Quand tu cliques sur « Envoyer », la page corrige ton travail, te donne ta note et t’indique tes erreurs.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),I=id=>document.getElementById(id);
+const CMP=['plus petit que','égal à','plus grand que'],VF=['Vrai','Faux'];
+const R5=['0,05 < 0,5 < 0,505 < 0,55','0,5 < 0,05 < 0,55 < 0,505','0,55 < 0,505 < 0,5 < 0,05','0,05 < 0,505 < 0,5 < 0,55'];
+const R4=['−7 < −1,5 < 0 < 2,5 < 3','3 < 2,5 < 0 < −1,5 < −7','−1,5 < −7 < 0 < 2,5 < 3','0 < −1,5 < −7 < 2,5 < 3'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fr=v=>String(v).replace('.',',').replace('-','−');
+const EX=[
+{t:'Les nombres décimaux : comparer et ranger',notion:'la comparaison, le rangement et l’écriture des nombres décimaux',intro:'<p>Réponds aux questions sur les nombres décimaux. (5 points)</p>',q:[
+{id:'x1a',lab:'a) 12,5 est … 12,50',o:CMP,a:'égal à',p:.5,e:'on peut ajouter un zéro à droite de la partie décimale sans changer la valeur'},
+{id:'x1b',lab:'0,8 est … 0,08',o:CMP,a:'plus grand que',p:.5,e:'0,8 vaut 8 dixièmes et 0,08 vaut 8 centièmes'},
+{id:'x1c',lab:'4,09 est … 4,1',o:CMP,a:'plus petit que',p:.5,e:'4,1 = 4,10 et 4,09 < 4,10'},
+{id:'x1d',lab:'7,25 est … 7,205',o:CMP,a:'plus grand que',p:.5,e:'7,25 = 7,250 et 7,250 > 7,205'},
+{id:'x1e',lab:'b) Dans le nombre 52,408, quel est le chiffre des centièmes ?',n:1,a:0,p:1,e:'52,408 : 4 dixièmes, 0 centième, 8 millièmes'},
+{id:'x1f',lab:'c) Écris sous forme décimale : 3 + 4 dixièmes + 7 centièmes',n:1,a:3.47,p:1},
+{id:'x1g',lab:'d) Range dans l’ordre croissant : 0,5 ; 0,05 ; 0,55 ; 0,505',o:R5,a:R5[0],p:1}]},
+{t:'Les opérations avec les nombres décimaux',notion:'les calculs avec les nombres décimaux',intro:'<p>Calcule. Écris seulement le résultat, avec une virgule. (4 points)</p>',q:[
+{id:'x2a',lab:'a) 12,6 + 4,75 =',n:1,a:17.35,p:1},
+{id:'x2b',lab:'b) 20 − 7,38 =',n:1,a:12.62,p:1,e:'pose la soustraction en alignant les virgules'},
+{id:'x2c',lab:'c) 3,4 × 2,5 =',n:1,a:8.5,p:1,e:'34 × 25 = 850, puis on place la virgule : deux chiffres après la virgule dans les facteurs'},
+{id:'x2d',lab:'d) 0,37 × 100 =',n:1,a:37,p:.5,e:'la virgule se décale de deux rangs vers la droite'},
+{id:'x2e',lab:'e) 56,2 ÷ 10 =',n:1,a:5.62,p:.5,e:'la virgule se décale d’un rang vers la gauche'}]},
+{t:'Les nombres relatifs sur une droite graduée',notion:'le repérage sur une droite graduée',d:1,intro:'<p>Sur la droite graduée ci-dessous, une petite graduation vaut 0,5. Les points A, B et C sont déjà placés. (2,5 points)</p><div class="mut">Touche la droite pour placer le point E demandé plus bas : il se cale sur la graduation la plus proche.</div><svg id="dsvg" viewBox="0 0 640 110" role="img" aria-label="Droite graduée de −5 à 5"></svg>',q:[
+{id:'x3a',lab:'1. Abscisse du point A',n:1,a:-4,p:.5},
+{id:'x3b',lab:'Abscisse du point B',n:1,a:-1.5,p:.5},
+{id:'x3c',lab:'Abscisse du point C',n:1,a:2.5,p:.5}]},
+{t:'Comparer et ranger des nombres relatifs',notion:'la comparaison, le rangement et l’opposé des nombres relatifs',intro:'<p>Réponds aux questions sur les nombres relatifs. (4,5 points)</p>',q:[
+{id:'x4a',lab:'a) −3 est … −5',o:CMP,a:'plus grand que',p:.5,e:'−3 est plus proche de zéro que −5'},
+{id:'x4b',lab:'−2,5 est … 1',o:CMP,a:'plus petit que',p:.5,e:'un nombre négatif est toujours plus petit qu’un nombre positif'},
+{id:'x4c',lab:'−0,7 est … −0,07',o:CMP,a:'plus petit que',p:.5,e:'−0,7 est plus loin de zéro que −0,07'},
+{id:'x4d',lab:'0 est … −4',o:CMP,a:'plus grand que',p:.5},
+{id:'x4e',lab:'b) Quel est l’opposé de −8,2 ?',n:1,a:8.2,p:.5},
+{id:'x4f',lab:'c) Quelle est la distance à zéro de −6 ?',n:1,a:6,p:.5},
+{id:'x4g',lab:'d) Range dans l’ordre croissant : 3 ; −7 ; 0 ; −1,5 ; 2,5',o:R4,a:R4[0],p:1,e:'du plus petit au plus grand, en commençant par le négatif le plus éloigné de zéro'},
+{id:'x4h',lab:'e) −3 est plus grand que −2.',o:VF,a:'Faux',p:.5,e:'−3 est plus loin de zéro que −2, donc −3 est plus petit'}]},
+{t:'Un problème de température',notion:'l’addition et la soustraction de nombres relatifs',intro:'<p>À Chamonix, il fait <b>−7 °C</b> à 6 h du matin. Entre 6 h et midi, la température <b>augmente de 4 °C</b>. Entre midi et 22 h, elle <b>baisse de 9 °C</b>. (4 points)</p>',q:[
+{id:'x5a',lab:'1. Quelle est la température à midi ?',n:1,u:'°C',a:-3,p:1.5,e:'(−7) + 4 = −3'},
+{id:'x5b',lab:'2. Quelle est la température à 22 h ?',n:1,u:'°C',a:-12,p:1.5,e:'(−3) − 9 = −12'},
+{id:'x5c',lab:'3. À quel moment a-t-il fait le plus froid ?',o:['À 6 h','À midi','À 22 h'],a:'À 22 h',p:1,e:'−12 °C est la plus petite des trois températures'}]}];
+
+/* ---------- droite graduée cliquable ---------- */
+const D={l:30,pt:null,lock:false,P:{A:-4,B:-1.5,C:2.5},T:-2.5};
+const dx=v=>D.l+(v+5)*58;
+function drawD(res){const s=I('dsvg');let h=`<line class="gl" x1="${dx(-5)-12}" x2="${dx(5)+12}" y1="64" y2="64"/>`;
+ for(let v=-5;v<=5;v+=.5){const big=Number.isInteger(v);h+=`<line class="gl" x1="${dx(v)}" x2="${dx(v)}" y1="${big?54:59}" y2="${big?74:69}"/>`;if(big)h+=`<text class="gt" x="${dx(v)}" y="94" text-anchor="middle">${fr(v)}</text>`}
+ for(const k in D.P)h+=`<circle class="pf" cx="${dx(D.P[k])}" cy="64" r="5"/><text class="gt" style="font-weight:700;font-size:16px" x="${dx(D.P[k])}" y="40" text-anchor="middle">${k}</text>`;
+ if(res)h+=`<circle class="cib" cx="${dx(D.T)}" cy="64" r="11"/>`;
+ if(D.pt!==null)h+=`<circle class="${res?(D.pt===D.T?'pok':'pko'):'pt'}" cx="${dx(D.pt)}" cy="64" r="6"/><text class="gt" style="font-weight:700;font-size:16px" x="${dx(D.pt)}" y="22" text-anchor="middle">E</text>`;
+ s.innerHTML=h}
+
+/* ---------- construction de la page ---------- */
+function qh(q){const c=q.o?'<select id="'+q.id+'"><option value="">— choisis —</option>'+q.o.map(o=>'<option value="'+esc(o)+'">'+esc(o)+'</option>').join('')+'</select>':'<input class="num" id="'+q.id+'" inputmode="text" autocomplete="off"> '+(q.u||'');
+ return '<div class="q" id="q'+q.id+'"><label for="'+q.id+'">'+q.lab+'</label>'+c+'<div class="fb"></div></div>'}
+const PLACE='<div class="q" id="qplace"><label>2. Place le point E d’abscisse −2,5 sur la droite graduée. (1 point)</label><div class="mut" id="pcount">Point E : pas encore placé</div><div class="fb"></div></div>';
+I('ex').innerHTML=EX.map((e,i)=>'<section class="card"><h2>Exercice '+(i+1)+' : '+e.t+'</h2>'+e.intro+e.q.map(qh).join('')+(e.d?PLACE:'')+'</section>').join('');
+drawD();
+I('dsvg').addEventListener('pointerdown',e=>{if(D.lock)return;const s=I('dsvg'),p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(s.getScreenCTM().inverse());
+ if(q.y<20||q.y>100)return;
+ D.pt=Math.max(-5,Math.min(5,Math.round(((q.x-D.l)/58-5)*2)/2));drawD();I('pcount').textContent='Point E placé sur '+fr(D.pt)+' (retouche la droite pour le déplacer)'});
+
+/* ---------- correction ---------- */
+const num=s=>parseFloat(String(s).replace(/\u2212/g,'-').replace(',','.').replace(/\s/g,''));
+const f4=n=>String(Math.round(n*4)/4).replace('.',',');
+I('go').onclick=()=>{
+ let tot=0,rows=[];
+ EX.forEach((ex,i)=>{let s=0,m=0;
+  ex.q.forEach(q=>{const el=I(q.id),box=I('q'+q.id),fb=box.querySelector('.fb'),v=(el.value||'').trim();
+   const ok=q.n?Math.abs(num(v)-q.a)<1e-9:v===q.a;
+   fb.innerHTML=ok?'✓ Bravo !':'✗ Réponse attendue : <b>'+esc(q.n?fr(q.a):q.a)+(q.u?' '+q.u:'')+'</b>'+(q.e?' — '+esc(q.e):'');
+   box.className='q '+(ok?'ok':'ko');s+=ok?q.p:0;m+=q.p;el.disabled=true});
+  if(ex.d){const ok=D.pt===D.T,b=I('qplace');D.lock=true;drawD(true);
+   b.className='q '+(ok?'ok':'ko');b.querySelector('.fb').innerHTML=ok?'✓ Bravo !':'✗ Le point E devait être placé sur −2,5 (cercle vert en pointillé).';
+   s+=ok?1:0;m+=1}
+  tot+=s;rows.push([i+1,ex,s,m])});
+ const sc=Math.round(tot*4)/4,nm=((I('pre').value+' '+I('nom').value).trim());
+ const ap=sc>=16?'Excellent travail ! 🏆':sc>=14?'Très bien ! 🌟':sc>=12?'Bien, continue ainsi 👍':sc>=10?'Assez bien : quelques notions à revoir 📚':'Il faut revoir le chapitre, tu peux y arriver 💪';
+ const R=I('res');R.hidden=false;
+ R.innerHTML=(nm?'<div class="mut">'+nm.replace(/[<>&]/g,'')+'</div>':'')+'<div class="big">'+f4(sc)+' / 20</div><p><b>'+ap+'</b></p><ul>'+rows.map(r=>'<li>Exercice '+r[0]+' : <b>'+f4(r[2])+' / '+f4(r[3])+'</b>'+(r[2]<r[3]?' — à revoir : '+r[1].notion:' ✓')+'</li>').join('')+'</ul><p class="mut">Descends dans la page : les bonnes réponses sont indiquées sous chaque question.</p><button type="button" id="rt">Recommencer</button> <button type="button" class="g" id="pr">Imprimer</button>';
+ I('rt').onclick=()=>location.reload();I('pr').onclick=()=>window.print();I('go').disabled=true;R.scrollIntoView({behavior:'smooth'})};
+</script>
+<script>
+(()=>{
+const KEY='eval:m5-rel',form=I('f'),champs=()=>document.querySelectorAll('#nom,#pre,#cls,#f select,#f input');
+let fini=false,sur=false;
+const bar=document.createElement('p');
+bar.innerHTML='<button type="button" class="g">⏸ Pause</button> <button type="button" class="g">🗑 Effacer tout</button> <span class="mut" role="status"></span>';
+form.before(bar);
+const [bp,br,etat]=bar.children;
+function save(){
+ const r={};champs().forEach(e=>r[e.id]=e.value);
+ try{localStorage.setItem(KEY,JSON.stringify({r,pt:D.pt,fini}));etat.textContent='💾 Enregistré'}
+ catch{etat.textContent='⚠️ Sauvegarde impossible'}
+}
+function effacer(){try{localStorage.removeItem(KEY)}catch{}location.reload()}
+let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(S&&S.r){champs().forEach(e=>{if(e.id in S.r)e.value=S.r[e.id]});D.pt=S.pt??null;drawD();if(D.pt!==null)I('pcount').textContent='Point E placé sur '+fr(D.pt)+' (retouche la droite pour le déplacer)';etat.textContent='👋 Réponses retrouvées'}
+document.querySelector('main').addEventListener('input',save);
+document.querySelector('main').addEventListener('change',save);
+I('dsvg').addEventListener('pointerdown',save);
+I('go').addEventListener('click',()=>{fini=true;save();bp.disabled=true;form.hidden=false;I('rt').onclick=effacer});
+bp.onclick=()=>{save();form.hidden=!form.hidden;bp.textContent=form.hidden?'▶ Reprendre':'⏸ Pause'};
+br.onclick=()=>{if(sur)effacer();else{sur=true;br.textContent='Confirmer l’effacement'}};
+if(S&&S.fini)I('go').click();
+})();
+</script></body></html>
