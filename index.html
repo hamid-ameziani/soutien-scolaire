@@ -40,6 +40,8 @@ footer{margin-top:36px;font-size:13px;color:#9d99d1}
 <a href="francais/index.html" style="--c:#22d3ee"><span class="ic">🐉</span><span class="tx"><b>Français</b><small>Dictées 5ème et CP</small></span><span class="go">JOUER ▶</span></a>
 <a href="anglais/index.html" style="--c:#f472b6"><span class="ic">🚀</span><span class="tx"><b>Anglais</b><small>Dictées 5ème</small></span><span class="go">JOUER ▶</span></a>
 <a href="math/evaluation-decimaux-relatifs.html" style="--c:#fb923c"><span class="ic">📐</span><span class="tx"><b>Mathématiques</b><small>Évaluation 5ème, décimaux et relatifs</small></span><span class="go">JOUER ▶</span></a>
+<a href="math/synthese-angles.html" style="--c:#c084fc"><span class="ic">📖</span><span class="tx"><b>Angles : synthèse</b><small>Le cours de 5ème en résumé</small></span><span class="go">LIRE ▶</span></a>
+<a href="math/exercices-angles.html" style="--c:#818cf8"><span class="ic">🧩</span><span class="tx"><b>Angles : exercices</b><small>Avec explication de ta méthode</small></span><span class="go">JOUER ▶</span></a>
 <a href="physique-chimie/evaluation-chapitre4.html" style="--c:#4ade80"><span class="ic">🧪</span><span class="tx"><b>Physique-Chimie</b><small>Évaluation 5ème, chapitre 4</small></span><span class="go">JOUER ▶</span></a>
 </nav>
 <details class="par" id="par"><summary>👨‍👩‍👧 Espace parent</summary>
@@ -64,10 +66,10 @@ const sb=window.supabase?supabase.createClient('https://ohedjuvujpqjbngkrbsp.sup
 const $=i=>document.getElementById(i);
 const dire=t=>{$('msg').textContent=t};
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-const CLES=['dictees','eval:pc5-ch4','eval:m5-rel'];
+const CLES=['dictees','eval:pc5-ch4','eval:m5-rel','eval:m5-ang'];
 const rang=s=>!s?0:s.note!=null?4:({encours:1,terminee:2,envoyee:3}[s.status]||0);
 const E={encours:'en cours',terminee:'terminée, photo à envoyer',envoyee:'photo envoyée'};
-const EV=[['eval:m5-rel','Mathématiques, décimaux et relatifs','math/evaluation-decimaux-relatifs.html'],['eval:pc5-ch4','Physique-Chimie, chapitre 4','physique-chimie/evaluation-chapitre4.html']];
+const EV=[['eval:m5-rel','Mathématiques, décimaux et relatifs','math/evaluation-decimaux-relatifs.html'],['eval:m5-ang','Mathématiques, angles (exercices)','math/exercices-angles.html'],['eval:pc5-ch4','Physique-Chimie, chapitre 4','physique-chimie/evaluation-chapitre4.html']];
 let essais=0,bloque=0;const ouv={},corr={};
 
 // En cas de différence, on garde l'état le plus avancé.
