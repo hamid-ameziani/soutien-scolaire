@@ -12,7 +12,8 @@ main{max-width:760px;margin:0 auto}
 h1{font-size:25px;margin:4px 0}h2{font-size:20px;margin:0 0 8px}.mut{color:var(--mut);font-size:14px}
 .card{background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:16px;margin:14px 0}
 .id{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-input,select{font:inherit;padding:9px 10px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx);max-width:100%}
+input,select,textarea{font:inherit;padding:9px 10px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx);max-width:100%}
+textarea.meth{display:block;width:100%;margin-top:8px;min-height:56px;resize:vertical;font-size:15px}
 input.num{width:120px}
 .q{padding:10px 12px;margin:8px 0;border-radius:14px;border:2px solid transparent;background:rgba(232,89,12,.07)}
 .q label{display:block;font-weight:600;margin-bottom:6px}
@@ -30,7 +31,8 @@ svg{width:100%;height:auto;background:var(--card);border:2px solid var(--bd);bor
 </style></head><body><main><p><a href="../index.html" style="color:inherit;font-weight:700">← Accueil</a></p>
 <header><div class="mut">Mathématiques · 5ème · 45 min · 20 points</div>
 <h1>📐 Nombres décimaux et nombres relatifs</h1>
-<div class="id"><input id="nom" placeholder="Nom"><input id="pre" placeholder="Prénom"><input id="cls" placeholder="Classe" size="8"></div></header>
+<div class="id"><input id="nom" placeholder="Nom"><input id="pre" placeholder="Prénom"><input id="cls" placeholder="Classe" size="8"></div>
+<p class="mut">✏️ Sous chaque question (sauf les comparaisons simples), explique ta méthode dans le cadre. La page ne note pas ces explications : tes parents les liront.</p></header>
 <section id="res" class="card" hidden></section>
 <form id="f" onsubmit="return false"><div id="ex"></div>
 <div style="text-align:center;margin:18px 0"><button id="go">Envoyer ✉️</button></div></form>
@@ -52,7 +54,7 @@ const EX=[
 {id:'x1e',lab:'b) Dans le nombre 52,408, quel est le chiffre des centièmes ?',n:1,a:0,p:1,e:'52,408 : 4 dixièmes, 0 centième, 8 millièmes'},
 {id:'x1f',lab:'c) Écris sous forme décimale : 3 + 4 dixièmes + 7 centièmes',n:1,a:3.47,p:1},
 {id:'x1g',lab:'d) Range dans l’ordre croissant : 0,5 ; 0,05 ; 0,55 ; 0,505',o:R5,a:R5[0],p:1}]},
-{t:'Les opérations avec les nombres décimaux',notion:'les calculs avec les nombres décimaux',intro:'<p>Calcule. Écris seulement le résultat, avec une virgule. (4 points)</p>',q:[
+{t:'Les opérations avec les nombres décimaux',notion:'les calculs avec les nombres décimaux',intro:'<p>Calcule. Écris le résultat avec une virgule, puis explique ta méthode de calcul. (4 points)</p>',q:[
 {id:'x2a',lab:'a) 12,6 + 4,75 =',n:1,a:17.35,p:1},
 {id:'x2b',lab:'b) 20 − 7,38 =',n:1,a:12.62,p:1,e:'pose la soustraction en alignant les virgules'},
 {id:'x2c',lab:'c) 3,4 × 2,5 =',n:1,a:8.5,p:1,e:'34 × 25 = 850, puis on place la virgule : deux chiffres après la virgule dans les facteurs'},
@@ -87,9 +89,10 @@ function drawD(res){const s=I('dsvg');let h=`<line class="gl" x1="${dx(-5)-12}" 
  s.innerHTML=h}
 
 /* ---------- construction de la page ---------- */
+const METH=id=>'<textarea class="meth" id="'+id+'_m" rows="2" placeholder="✏️ Explique ta méthode : comment as-tu trouvé ?" aria-label="Explique ta méthode"></textarea>';
 function qh(q){const c=q.o?'<select id="'+q.id+'"><option value="">— choisis —</option>'+q.o.map(o=>'<option value="'+esc(o)+'">'+esc(o)+'</option>').join('')+'</select>':'<input class="num" id="'+q.id+'" inputmode="text" autocomplete="off"> '+(q.u||'');
- return '<div class="q" id="q'+q.id+'"><label for="'+q.id+'">'+q.lab+'</label>'+c+'<div class="fb"></div></div>'}
-const PLACE='<div class="q" id="qplace"><label>2. Place le point E d’abscisse −2,5 sur la droite graduée. (1 point)</label><div class="mut" id="pcount">Point E : pas encore placé</div><div class="fb"></div></div>';
+ return '<div class="q" id="q'+q.id+'"><label for="'+q.id+'">'+q.lab+'</label>'+c+(q.o===CMP?'':METH(q.id))+'<div class="fb"></div></div>'}
+const PLACE='<div class="q" id="qplace"><label>2. Place le point E d’abscisse −2,5 sur la droite graduée. (1 point)</label><div class="mut" id="pcount">Point E : pas encore placé</div>'+METH('x3e')+'<div class="fb"></div></div>';
 I('ex').innerHTML=EX.map((e,i)=>'<section class="card"><h2>Exercice '+(i+1)+' : '+e.t+'</h2>'+e.intro+e.q.map(qh).join('')+(e.d?PLACE:'')+'</section>').join('');
 drawD();
 I('dsvg').addEventListener('pointerdown',e=>{if(D.lock)return;const s=I('dsvg'),p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(s.getScreenCTM().inverse());
@@ -105,8 +108,8 @@ I('go').onclick=()=>{
   ex.q.forEach(q=>{const el=I(q.id),box=I('q'+q.id),fb=box.querySelector('.fb'),v=(el.value||'').trim();
    const ok=q.n?Math.abs(num(v)-q.a)<1e-9:v===q.a;
    fb.innerHTML=ok?'✓ Bravo !':'✗ Réponse attendue : <b>'+esc(q.n?fr(q.a):q.a)+(q.u?' '+q.u:'')+'</b>'+(q.e?' — '+esc(q.e):'');
-   box.className='q '+(ok?'ok':'ko');s+=ok?q.p:0;m+=q.p;el.disabled=true});
-  if(ex.d){const ok=D.pt===D.T,b=I('qplace');D.lock=true;drawD(true);
+   box.className='q '+(ok?'ok':'ko');s+=ok?q.p:0;m+=q.p;el.disabled=true;const tm=I(q.id+'_m');if(tm)tm.disabled=true});
+  if(ex.d){const ok=D.pt===D.T,b=I('qplace');D.lock=true;drawD(true);const tp=I('x3e_m');if(tp)tp.disabled=true;
    b.className='q '+(ok?'ok':'ko');b.querySelector('.fb').innerHTML=ok?'✓ Bravo !':'✗ Le point E devait être placé sur −2,5 (cercle vert en pointillé).';
    s+=ok?1:0;m+=1}
   tot+=s;rows.push([i+1,ex,s,m])});
@@ -118,7 +121,7 @@ I('go').onclick=()=>{
 </script>
 <script>
 (()=>{
-const KEY='eval:m5-rel',form=I('f'),champs=()=>document.querySelectorAll('#nom,#pre,#cls,#f select,#f input');
+const KEY='eval:m5-rel',form=I('f'),champs=()=>document.querySelectorAll('#nom,#pre,#cls,#f select,#f input,#f textarea');
 let fini=false,sur=false;
 const bar=document.createElement('p');
 bar.innerHTML='<button type="button" class="g">⏸ Pause</button> <button type="button" class="g">🗑 Effacer tout</button> <span class="mut" role="status"></span>';

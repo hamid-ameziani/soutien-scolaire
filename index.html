@@ -128,11 +128,21 @@ function dictee(d,s){
   return it;
 }
 
+// Les champs "Explique ta méthode" ont un identifiant qui se termine par _m (ex. x2c_m = exercice 2, question c).
 function evaluation(k,t,u){
   const e=lire(k,null),it=el('div',null,'it');
-  const nb=e?Object.entries(e.r||{}).filter(([q,v])=>/^x/.test(q)&&String(v).trim()).length:0;
+  const r=e?e.r||{}:{};
+  const nb=Object.entries(r).filter(([q,v])=>/^x/.test(q)&&!/_m$/.test(q)&&String(v).trim()).length;
+  const meth=Object.entries(r).filter(([q,v])=>/^x.*_m$/.test(q)&&String(v).trim());
   const etat=!e?'pas commencée':e.fini?'terminée':'en cours ('+nb+' réponse(s) saisie(s))';
   it.append(el('div',t+' : '+etat));
+  if(meth.length){
+    it.append(el('div','Méthodes expliquées par l’enfant :','tx2'));
+    for(const [q,v] of meth){
+      const m=/^x(\d+)([a-z])_m$/.exec(q);
+      it.append(el('div',(m?'Ex. '+m[1]+' '+m[2]+') ':'')+String(v).trim(),'tx2'));
+    }
+  }
   if(e){const a=el('a',e.fini?'Voir la copie corrigée et la note ›':'Voir les réponses ›');a.href=u;it.append(a)}
   return it;
 }
