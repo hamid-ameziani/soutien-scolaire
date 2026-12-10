@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6d4aff">
+<title>Angles – Exercices 5ème</title>
+<style>
+:root{--bg:#f7f4ff;--card:#fff;--tx:#2a2540;--mut:#6f6a86;--bd:#e3dcf7;--ac:#6d4aff;--ok:#12b886;--ko:#e03131;--mid:#f59f00;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root{--bg:#18142a;--card:#241f3a;--tx:#f5f1ff;--mut:#b9b2d0;--bd:#41386a;--ac:#9d86ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.5 ui-rounded,"Segoe UI",system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom))}
+main{max-width:760px;margin:0 auto}
+h1{font-size:25px;margin:4px 0}h2{font-size:20px;margin:0 0 8px}.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:16px;margin:14px 0}
+.id{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+input,select,textarea{font:inherit;padding:9px 10px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx);max-width:100%}
+textarea.meth{display:block;width:100%;margin-top:8px;min-height:56px;resize:vertical;font-size:15px}
+input.num{width:120px}
+.q{padding:10px 12px;margin:8px 0;border-radius:14px;border:2px solid transparent;background:rgba(109,74,255,.07)}
+.q label{display:block;font-weight:600;margin-bottom:6px}
+.q.ok{border-color:var(--ok)}.q.ko{border-color:var(--ko)}
+.fb{font-size:15px;margin-top:6px}.q.ok .fb{color:var(--ok)}.q.ko .fb{color:var(--ko)}
+button{font:inherit;font-weight:700;border:0;border-radius:16px;padding:13px 22px;background:var(--ac);color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+button:active{transform:translateY(3px);box-shadow:none}button.g{background:var(--card);color:var(--ac);border:2px solid var(--bd);box-shadow:none}
+button:disabled{opacity:.5}
+svg{width:100%;max-width:420px;display:block;margin:8px auto;height:auto;background:var(--card);border:2px solid var(--bd);border-radius:12px}
+.gl{stroke:var(--tx);stroke-width:1.6}.gt{fill:var(--tx);font-size:13px}.an{fill:var(--ac);font-size:15px;font-weight:800}
+.ar{fill:none;stroke:var(--ac);stroke-width:2.5}
+#res{text-align:center;border-color:var(--ac)}#res .big{font-size:46px;font-weight:800;color:var(--ac)}
+#res ul{text-align:left;margin:10px auto;max-width:520px;padding-left:20px}
+@media print{button,.id input{display:none}body{background:#fff}}
+</style></head><body><main><p><a href="../index.html" style="color:inherit;font-weight:700">← Accueil</a> · <a href="synthese-angles.html" style="color:inherit;font-weight:700">📖 Revoir la synthèse</a></p>
+<header><div class="mut">Mathématiques · 5ème · 20 points</div>
+<h1>🧩 Les angles : exercices</h1>
+<div class="id"><input id="nom" placeholder="Nom"><input id="pre" placeholder="Prénom"><input id="cls" placeholder="Classe" size="8"></div>
+<p class="mut">✏️ Sous chaque question, explique ta méthode dans le cadre. La page ne note pas ces explications : tes parents les liront.</p></header>
+<section id="res" class="card" hidden></section>
+<form id="f" onsubmit="return false"><div id="ex"></div>
+<div style="text-align:center;margin:18px 0"><button id="go">Envoyer ✉️</button></div></form>
+<p class="mut" style="text-align:center">Quand tu cliques sur « Envoyer », la page corrige tes réponses, te donne ta note et t’indique tes erreurs.</p>
+</main>
+<script>
+const I=id=>document.getElementById(id);
+const REL=['alternes-internes','correspondants','opposés par le sommet','adjacents'];
+const VF=['Vrai','Faux'],ON=['Oui','Non'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fr=v=>String(v).replace('.',',').replace('-','−');
+const NB=[[1,112,42],[2,150,42],[3,166,72],[4,124,74],[5,150,108],[6,196,108],[7,212,142],[8,172,142]];
+const FIG='<svg viewBox="0 0 320 170" role="img" aria-label="Deux droites coupées par une sécante, angles numérotés de 1 à 8"><line class="gl" x1="10" y1="50" x2="310" y2="50"/><line class="gl" x1="10" y1="120" x2="310" y2="120"/><line class="gl" x1="110" y1="10" x2="210" y2="160"/><text class="gt" x="286" y="42">(d)</text><text class="gt" x="286" y="112">(d’)</text><text class="gt" x="216" y="158">(D)</text>'+NB.map(([n,x,y])=>'<text class="an" x="'+x+'" y="'+y+'" text-anchor="middle">'+n+'</text>').join('')+'</svg>';
+const FIG2='<svg viewBox="0 0 240 150" role="img" aria-label="Droites (DG) et (EF) sécantes en O"><line class="gl" x1="50" y1="20" x2="190" y2="130"/><line class="gl" x1="190" y1="20" x2="50" y2="130"/><path class="ar" d="M98 57.7 A28 28 0 0 1 142 57.7"/><text class="an" x="120" y="38" text-anchor="middle">70°</text><text class="gt" x="36" y="22">D</text><text class="gt" x="194" y="22">E</text><text class="gt" x="36" y="140">F</text><text class="gt" x="194" y="140">G</text><text class="gt" x="128" y="72">O</text></svg>';
+const FIG3='<svg viewBox="0 0 320 150" role="img" aria-label="Triangle ABC, points B, C, D alignés (figure non à l’échelle)"><line class="gl" x1="30" y1="120" x2="290" y2="120"/><line class="gl" x1="30" y1="120" x2="80" y2="25"/><line class="gl" x1="150" y1="120" x2="80" y2="25"/><text class="gt" x="76" y="18">A</text><text class="gt" x="16" y="138">B</text><text class="gt" x="146" y="138">C</text><text class="gt" x="288" y="138">D</text><text class="an" x="62" y="112" text-anchor="middle">50°</text><text class="an" x="124" y="112" text-anchor="middle">60°</text></svg><div class="mut" style="text-align:center">Figure non à l’échelle</div>';
+const EX=[
+{t:'Reconnaître les angles',notion:'le vocabulaire des angles (alternes-internes, correspondants, opposés par le sommet, adjacents)',intro:'<p>Les droites (d) et (d’) sont coupées par la sécante (D). Les huit angles sont numérotés de 1 à 8. (3 points)</p>'+FIG,q:[
+{id:'x1a',lab:'a) Les angles 4 et 6 sont …',o:REL,a:'alternes-internes',p:.5,e:'ils sont entre les deux droites (internes) et de part et d’autre de la sécante (alternes)'},
+{id:'x1b',lab:'b) Les angles 1 et 5 sont …',o:REL,a:'correspondants',p:.5,e:'ils sont orientés de la même manière : ils regardent au même endroit'},
+{id:'x1c',lab:'c) Les angles 1 et 3 sont …',o:REL,a:'opposés par le sommet',p:.5,e:'ils ont le même sommet et leurs côtés sont dans le prolongement l’un de l’autre'},
+{id:'x1d',lab:'d) Les angles 3 et 4 sont …',o:REL,a:'adjacents',p:.5,e:'ils ont le même sommet et un côté commun, et ils sont de part et d’autre de ce côté'},
+{id:'x1e',lab:'e) Combien y a-t-il de paires d’angles alternes-internes sur la figure ?',n:1,a:2,p:.5,e:'les paires sont (4 ; 6) et (3 ; 5)'},
+{id:'x1f',lab:'f) Combien y a-t-il de paires d’angles correspondants sur la figure ?',n:1,a:4,p:.5,e:'les paires sont (1 ; 5), (2 ; 6), (3 ; 7) et (4 ; 8)'}]},
+{t:'Opposés par le sommet, adjacents et supplémentaires',notion:'les angles opposés par le sommet, adjacents et supplémentaires',intro:'<p>Les droites (DG) et (EF) se coupent en O. L’angle DOE mesure 70°. (4 points)</p>'+FIG2,q:[
+{id:'x2a',lab:'a) Mesure de l’angle FOG',n:1,u:'°',a:70,p:1,e:'FOG et DOE sont opposés par le sommet, donc de même mesure'},
+{id:'x2b',lab:'b) Mesure de l’angle DOF',n:1,u:'°',a:110,p:1,e:'DOE et DOF sont adjacents et E, O, F sont alignés : ils sont supplémentaires, 180 − 70 = 110'},
+{id:'x2c',lab:'c) Mesure de l’angle EOG',n:1,u:'°',a:110,p:.5,e:'EOG et DOF sont opposés par le sommet'},
+{id:'x2d',lab:'d) Deux angles adjacents sont toujours supplémentaires.',o:VF,a:'Faux',p:.5,e:'ils sont supplémentaires seulement si la somme de leurs mesures vaut 180°, par exemple quand leurs côtés non communs sont alignés'},
+{id:'x2e',lab:'e) Deux angles sont supplémentaires et l’un mesure 125°. Combien mesure l’autre ?',n:1,u:'°',a:55,p:1,e:'180 − 125 = 55'}]},
+{t:'Droites parallèles et angles',notion:'les angles formés par deux droites parallèles et une sécante',intro:'<p>Les droites (d) et (d’) sont parallèles. L’angle 1 mesure 65°. (4 points)</p><div class="mut">Rappel : quand deux droites sont parallèles, les angles alternes-internes sont égaux et les angles correspondants sont égaux.</div>'+FIG,q:[
+{id:'x3a',lab:'a) Mesure de l’angle 5 (correspondant de l’angle 1)',n:1,u:'°',a:65,p:1,e:'les angles correspondants sont égaux'},
+{id:'x3b',lab:'b) Mesure de l’angle 3 (opposé par le sommet de l’angle 1)',n:1,u:'°',a:65,p:1,e:'les angles opposés par le sommet ont la même mesure'},
+{id:'x3c',lab:'c) Mesure de l’angle 4',n:1,u:'°',a:115,p:1,e:'les angles 3 et 4 sont adjacents et supplémentaires : 180 − 65 = 115'},
+{id:'x3d',lab:'d) Mesure de l’angle 6 (alterne-interne de l’angle 4)',n:1,u:'°',a:115,p:1,e:'les angles alternes-internes sont égaux, donc l’angle 6 mesure comme l’angle 4'}]},
+{t:'La somme des angles d’un triangle',notion:'la somme des angles d’un triangle et les triangles particuliers',intro:'<p>Utilise la somme des angles d’un triangle. (4 points)</p>',q:[
+{id:'x4a',lab:'a) Dans le triangle ABC, l’angle BAC mesure 48° et l’angle ABC mesure 72°. Combien mesure l’angle ACB ?',n:1,u:'°',a:60,p:1,e:'180 − 48 − 72 = 60'},
+{id:'x4b',lab:'b) Le triangle DEF est rectangle en D et l’angle DEF mesure 35°. Combien mesure l’angle DFE ?',n:1,u:'°',a:55,p:1,e:'dans un triangle rectangle, les deux angles aigus ont pour somme 90° : 90 − 35 = 55'},
+{id:'x4c',lab:'c) Le triangle GHI est isocèle en G et l’angle HGI mesure 40°. Combien mesure l’angle GHI ?',n:1,u:'°',a:70,p:1,e:'les angles de la base sont égaux : (180 − 40) ÷ 2 = 70'},
+{id:'x4d',lab:'d) Combien mesure chaque angle d’un triangle équilatéral ?',n:1,u:'°',a:60,p:.5,e:'180 ÷ 3 = 60'},
+{id:'x4e',lab:'e) Combien mesure chaque angle aigu d’un triangle rectangle isocèle ?',n:1,u:'°',a:45,p:.5,e:'90 ÷ 2 = 45'}]},
+{t:'L’inégalité triangulaire',notion:'l’inégalité triangulaire',intro:'<p>Dans un triangle, chaque côté est plus petit que la somme des deux autres. (2 points)</p>',q:[
+{id:'x5a',lab:'a) Peut-on construire un triangle dont les côtés mesurent 3 cm, 4 cm et 8 cm ?',o:ON,a:'Non',p:.5,e:'3 + 4 = 7 et 7 est plus petit que 8'},
+{id:'x5b',lab:'b) Peut-on construire un triangle dont les côtés mesurent 5 cm, 6 cm et 9 cm ?',o:ON,a:'Oui',p:.5,e:'5 + 6 = 11 et 11 est plus grand que 9, et les autres conditions sont vérifiées aussi'},
+{id:'x5c',lab:'c) Dans un triangle ABC, AB = 7 cm et BC = 4 cm. Quelle est la plus grande valeur entière possible pour AC ?',n:1,u:'cm',a:10,p:1,e:'AC doit être plus petit que 7 + 4 = 11 cm, donc 10 cm au maximum'}]},
+{t:'Un problème avec un triangle',notion:'la somme des angles d’un triangle et les angles supplémentaires',intro:'<p>Les points B, C et D sont alignés, C est entre B et D. Dans le triangle ABC, l’angle ABC mesure 50° et l’angle ACB mesure 60°. (3 points)</p>'+FIG3,q:[
+{id:'x6a',lab:'a) Combien mesure l’angle BAC ?',n:1,u:'°',a:70,p:1,e:'180 − 50 − 60 = 70'},
+{id:'x6b',lab:'b) Combien mesure l’angle ACD ?',n:1,u:'°',a:120,p:1,e:'ACB et ACD sont adjacents et B, C, D sont alignés : ils sont supplémentaires, 180 − 60 = 120'},
+{id:'x6c',lab:'c) L’angle ACD est égal à la somme des angles ABC et BAC.',o:VF,a:'Vrai',p:1,e:'50 + 70 = 120, c’est bien la mesure de l’angle ACD'}]}];
+
+/* ---------- construction de la page ---------- */
+const METH=id=>'<textarea class="meth" id="'+id+'_m" rows="2" placeholder="✏️ Explique ta méthode : comment as-tu trouvé ?" aria-label="Explique ta méthode"></textarea>';
+function qh(q){const c=q.o?'<select id="'+q.id+'"><option value="">— choisis —</option>'+q.o.map(o=>'<option value="'+esc(o)+'">'+esc(o)+'</option>').join('')+'</select>':'<input class="num" id="'+q.id+'" inputmode="text" autocomplete="off"> '+(q.u||'');
+ return '<div class="q" id="q'+q.id+'"><label for="'+q.id+'">'+q.lab+'</label>'+c+METH(q.id)+'<div class="fb"></div></div>'}
+I('ex').innerHTML=EX.map((e,i)=>'<section class="card"><h2>Exercice '+(i+1)+' : '+e.t+'</h2>'+e.intro+e.q.map(qh).join('')+'</section>').join('');
+
+/* ---------- correction ---------- */
+const num=s=>parseFloat(String(s).replace(/\u2212/g,'-').replace(',','.').replace(/\s/g,''));
+const f4=n=>String(Math.round(n*4)/4).replace('.',',');
+I('go').onclick=()=>{
+ let tot=0,rows=[];
+ EX.forEach((ex,i)=>{let s=0,m=0;
+  ex.q.forEach(q=>{const el=I(q.id),box=I('q'+q.id),fb=box.querySelector('.fb'),v=(el.value||'').trim();
+   const ok=q.n?Math.abs(num(v)-q.a)<1e-9:v===q.a;
+   fb.innerHTML=ok?'✓ Bravo !':'✗ Réponse attendue : <b>'+esc(q.n?fr(q.a):q.a)+(q.u?' '+q.u:'')+'</b>'+(q.e?' — '+esc(q.e):'');
+   box.className='q '+(ok?'ok':'ko');s+=ok?q.p:0;m+=q.p;el.disabled=true;const tm=I(q.id+'_m');if(tm)tm.disabled=true});
+  tot+=s;rows.push([i+1,ex,s,m])});
+ const sc=Math.round(tot*4)/4,nm=((I('pre').value+' '+I('nom').value).trim());
+ const ap=sc>=16?'Excellent travail ! 🏆':sc>=14?'Très bien ! 🌟':sc>=12?'Bien, continue ainsi 👍':sc>=10?'Assez bien : quelques notions à revoir 📚':'Il faut revoir la synthèse, tu peux y arriver 💪';
+ const R=I('res');R.hidden=false;
+ R.innerHTML=(nm?'<div class="mut">'+nm.replace(/[<>&]/g,'')+'</div>':'')+'<div class="big">'+f4(sc)+' / 20</div><p><b>'+ap+'</b></p><ul>'+rows.map(r=>'<li>Exercice '+r[0]+' : <b>'+f4(r[2])+' / '+f4(r[3])+'</b>'+(r[2]<r[3]?' — à revoir : '+r[1].notion:' ✓')+'</li>').join('')+'</ul><p class="mut">Descends dans la page : les bonnes réponses sont indiquées sous chaque question.</p><button type="button" id="rt">Recommencer</button> <button type="button" class="g" id="pr">Imprimer</button>';
+ I('rt').onclick=()=>location.reload();I('pr').onclick=()=>window.print();I('go').disabled=true;R.scrollIntoView({behavior:'smooth'})};
+</script>
+<script>
+(()=>{
+const KEY='eval:m5-ang',form=I('f'),champs=()=>document.querySelectorAll('#nom,#pre,#cls,#f select,#f input,#f textarea');
+let fini=false,sur=false;
+const bar=document.createElement('p');
+bar.innerHTML='<button type="button" class="g">⏸ Pause</button> <button type="button" class="g">🗑 Effacer tout</button> <span class="mut" role="status"></span>';
+form.before(bar);
+const [bp,br,etat]=bar.children;
+function save(){
+ const r={};champs().forEach(e=>r[e.id]=e.value);
+ try{localStorage.setItem(KEY,JSON.stringify({r,fini}));etat.textContent='💾 Enregistré'}
+ catch{etat.textContent='⚠️ Sauvegarde impossible'}
+}
+function effacer(){try{localStorage.removeItem(KEY)}catch{}location.reload()}
+let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(S&&S.r){champs().forEach(e=>{if(e.id in S.r)e.value=S.r[e.id]});etat.textContent='👋 Réponses retrouvées'}
+document.querySelector('main').addEventListener('input',save);
+document.querySelector('main').addEventListener('change',save);
+I('go').addEventListener('click',()=>{fini=true;save();bp.disabled=true;form.hidden=false;I('rt').onclick=effacer});
+bp.onclick=()=>{save();form.hidden=!form.hidden;bp.textContent=form.hidden?'▶ Reprendre':'⏸ Pause'};
+br.onclick=()=>{if(sur)effacer();else{sur=true;br.textContent='Confirmer l’effacement'}};
+if(S&&S.fini)I('go').click();
+})();
+</script></body></html>
