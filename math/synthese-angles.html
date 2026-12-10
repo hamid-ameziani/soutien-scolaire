@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6d4aff">
+<title>Les angles – Synthèse 5ème</title>
+<style>
+:root{--bg:#f7f4ff;--card:#fff;--tx:#2a2540;--mut:#6f6a86;--bd:#e3dcf7;--ac:#6d4aff;--ok:#12b886;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root{--bg:#18142a;--card:#241f3a;--tx:#f5f1ff;--mut:#b9b2d0;--bd:#41386a;--ac:#9d86ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.55 ui-rounded,"Segoe UI",system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom))}
+main{max-width:760px;margin:0 auto}
+h1{font-size:25px;margin:4px 0}h2{font-size:20px;margin:0 0 8px;color:var(--ac)}
+.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:16px;margin:14px 0}
+.ret{background:rgba(109,74,255,.1);border-left:6px solid var(--ac);border-radius:12px;padding:10px 12px;margin:10px 0;font-weight:600}
+.comp{background:rgba(245,159,0,.12);border-left:6px solid #f59f00;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px}
+ul{padding-left:20px;margin:6px 0}
+svg{width:100%;max-width:420px;display:block;margin:10px auto;height:auto;background:var(--card);border:2px solid var(--bd);border-radius:12px}
+.gl{stroke:var(--tx);stroke-width:1.6}.gt{fill:var(--tx);font-size:13px}.an{fill:var(--ac);font-size:15px;font-weight:800}
+.ar{fill:none;stroke:var(--ac);stroke-width:2.5}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border:2px solid var(--bd);padding:8px;text-align:left;vertical-align:top}th{background:rgba(109,74,255,.1)}
+.cta{display:inline-block;margin-top:8px;font-weight:700;text-decoration:none;color:#fff;background:var(--ac);border-radius:16px;padding:13px 22px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+</style></head><body><main>
+<p><a href="../index.html" style="color:inherit;font-weight:700">← Accueil</a></p>
+<div class="mut">Mathématiques · 5ème</div>
+<h1>📖 Les angles : synthèse du cours</h1>
+<p class="mut">Résumé construit à partir de ton cahier. Quand tu es prêt, passe aux exercices en bas de la page.</p>
+
+<section class="card">
+<h2>1. Angles alternes-internes et correspondants</h2>
+<p>Deux droites (d) et (d’) coupées par une troisième droite (D), appelée <b>sécante</b>, forment des angles.</p>
+<ul>
+<li><b>Alternes-internes</b> : ils sont <i>internes</i> (situés entre (d) et (d’)) et <i>alternes</i> (situés de part et d’autre de la sécante (D)).</li>
+<li><b>Correspondants</b> : ils sont orientés de la même manière, c’est-à-dire qu’ils regardent au même endroit.</li>
+</ul>
+<svg viewBox="0 0 320 170" role="img" aria-label="Deux droites parallèles coupées par une sécante, angles numérotés de 1 à 8"><line class="gl" x1="10" y1="50" x2="310" y2="50"/><line class="gl" x1="10" y1="120" x2="310" y2="120"/><line class="gl" x1="110" y1="10" x2="210" y2="160"/><text class="gt" x="286" y="42">(d)</text><text class="gt" x="286" y="112">(d’)</text><text class="gt" x="216" y="158">(D)</text><text class="an" x="112" y="42" text-anchor="middle">1</text><text class="an" x="150" y="42" text-anchor="middle">2</text><text class="an" x="166" y="72" text-anchor="middle">3</text><text class="an" x="124" y="74" text-anchor="middle">4</text><text class="an" x="150" y="108" text-anchor="middle">5</text><text class="an" x="196" y="108" text-anchor="middle">6</text><text class="an" x="212" y="142" text-anchor="middle">7</text><text class="an" x="172" y="142" text-anchor="middle">8</text></svg>
+<div class="ret">Dans une telle configuration, on obtient 2 paires d’angles alternes-internes et 4 paires d’angles correspondants.</div>
+<ul>
+<li>Alternes-internes sur la figure : 4 et 6 ; 3 et 5.</li>
+<li>Correspondants sur la figure : 1 et 5 ; 2 et 6 ; 3 et 7 ; 4 et 8.</li>
+</ul>
+<div class="comp"><b>Complément</b> (cours habituel de 5ème, absent de tes photos : vérifie-le avec ton cahier) : si (d) et (d’) sont parallèles, les angles alternes-internes ont la même mesure, et les angles correspondants aussi.</div>
+</section>
+
+<section class="card">
+<h2>2. Angles opposés par le sommet</h2>
+<p>Deux angles opposés par le sommet sont deux angles qui ont un sommet commun et dont les côtés sont dans le prolongement l’un de l’autre.</p>
+<svg viewBox="0 0 240 150" role="img" aria-label="Deux droites sécantes en O, angles DOE et FOG opposés par le sommet"><line class="gl" x1="50" y1="20" x2="190" y2="130"/><line class="gl" x1="190" y1="20" x2="50" y2="130"/><path class="ar" d="M98 57.7 A28 28 0 0 1 142 57.7"/><path class="ar" d="M98 92.3 A28 28 0 0 0 142 92.3"/><text class="gt" x="36" y="22">D</text><text class="gt" x="194" y="22">E</text><text class="gt" x="36" y="140">F</text><text class="gt" x="194" y="140">G</text><text class="gt" x="128" y="72">O</text></svg>
+<p>Exemple : les angles DOE et FOG ont le même sommet O et leurs côtés sont dans le prolongement l’un de l’autre. Ils sont donc opposés par le sommet.</p>
+<div class="ret">À retenir : deux angles opposés par le sommet ont la même mesure. Ici, DOE = FOG.</div>
+</section>
+
+<section class="card">
+<h2>3. Angles adjacents</h2>
+<p>Deux angles adjacents sont deux angles qui ont un sommet commun, un côté commun, et qui sont situés de part et d’autre de ce côté commun.</p>
+<svg viewBox="0 0 220 130" role="img" aria-label="Angles adjacents AOB et BOC"><line class="gl" x1="100" y1="110" x2="30" y2="60"/><line class="gl" x1="100" y1="110" x2="110" y2="15"/><line class="gl" x1="100" y1="110" x2="195" y2="70"/><path class="ar" d="M80 95 A26 26 0 0 1 102 84"/><path class="ar" d="M114 84 A26 26 0 0 1 123 106"/><text class="gt" x="14" y="58">A</text><text class="gt" x="108" y="11">B</text><text class="gt" x="198" y="72">C</text><text class="gt" x="94" y="126">O</text></svg>
+<p>Exemple : les angles AOB et BOC ont le même sommet O, le côté commun [OB) et sont placés de part et d’autre de [OB). Ils sont donc adjacents.</p>
+</section>
+
+<section class="card">
+<h2>4. Angles supplémentaires</h2>
+<p>Deux angles supplémentaires sont deux angles dont la somme des mesures est égale à <b>180°</b>.</p>
+<svg viewBox="0 0 280 130" role="img" aria-label="Points C, O, B alignés et point A : angles AOB et AOC supplémentaires"><line class="gl" x1="20" y1="100" x2="260" y2="100"/><line class="gl" x1="130" y1="100" x2="60" y2="30"/><path class="ar" d="M104 100 A26 26 0 0 1 112 82"/><path class="ar" d="M150 100 A20 20 0 0 0 117 86"/><text class="gt" x="12" y="118">C</text><text class="gt" x="124" y="118">O</text><text class="gt" x="258" y="118">B</text><text class="gt" x="50" y="26">A</text></svg>
+<p>Exemple : les points C, O et B sont alignés. Les deux angles adjacents AOB et AOC ont une somme de mesures égale à 180°. Ils sont donc supplémentaires.</p>
+<div class="ret">À retenir : si deux angles sont supplémentaires, l’un vaut 180° moins l’autre.</div>
+</section>
+
+<section class="card">
+<h2>5. Mesure des angles dans un triangle</h2>
+<div class="ret">Propriété : la somme des mesures des angles d’un triangle est égale à 180°. Pour un triangle ABC : ABC + BCA + CAB = 180°.</div>
+<h3>Cas particuliers</h3>
+<table>
+<tr><th>Triangle</th><th>Ce qu’on sait sur ses angles</th></tr>
+<tr><td>Équilatéral</td><td>Les trois angles mesurent 60°.</td></tr>
+<tr><td>Isocèle (deux côtés égaux)</td><td>Les angles de la base ont la même mesure. Si AB = AC, alors ABC = BCA.</td></tr>
+<tr><td>Rectangle</td><td>La somme des deux angles aigus est égale à 90°.</td></tr>
+<tr><td>Rectangle isocèle</td><td>Les deux angles aigus mesurent 45°.</td></tr>
+</table>
+<h3>Inégalité triangulaire</h3>
+<div class="ret">Dans un triangle, la longueur de chaque côté est inférieure à la somme des longueurs des deux autres côtés : AB + AC &gt; BC ; AB + BC &gt; AC ; AC + BC &gt; AB.</div>
+</section>
+
+<section class="card">
+<h2>À retenir en un coup d’œil</h2>
+<table>
+<tr><th>Mot</th><th>Idée</th></tr>
+<tr><td>Opposés par le sommet</td><td>Même mesure</td></tr>
+<tr><td>Supplémentaires</td><td>Somme égale à 180°</td></tr>
+<tr><td>Angles d’un triangle</td><td>Somme égale à 180°</td></tr>
+<tr><td>Alternes-internes ou correspondants (droites parallèles)</td><td>Même mesure</td></tr>
+</table>
+<p style="text-align:center"><a class="cta" href="exercices-angles.html">🧩 Passer aux exercices</a></p>
+</section>
+</main></body></html>
