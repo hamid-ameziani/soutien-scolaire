@@ -18,6 +18,7 @@ button,label.btn{font:inherit;font-weight:700;border:0;border-radius:16px;paddin
 button:active,label.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
 button.g{background:var(--card);color:var(--ac);box-shadow:0 3px 0 var(--bd);border:2px solid var(--bd)}
 button.sm{padding:8px 12px;font-size:14px}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
 .prog{background:var(--card);border-radius:18px;padding:12px 14px;margin-bottom:12px;box-shadow:0 3px 0 var(--bd)}
 .bar{height:14px;background:var(--bd);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ok));border-radius:99px;transition:width .6s}
@@ -43,11 +44,12 @@ img{max-width:100%;border-radius:14px;margin-top:6px}
 </main>
 <canvas id="cf"></canvas><div class="toast" id="toast"></div>
 <script src="../dictees.js"></script>
+<script src="../dictee-voice.js"></script>
 <script>
 const $=s=>document.querySelector(s),ST={encours:'En cours',terminee:'Terminée',envoyee:'Envoyée'};
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 const HAS=typeof claude!=='undefined'&&claude&&typeof claude.use==='function';
-let esp='fr',S={},col=null,sid=0,tt;
+let esp='fr',S={},col=null,tt;
 const NOM={fr:'Français',en:'Anglais',cp:'CP'},MAS={fr:'🦊',en:'🐼',cp:'🐣'};
 
 function toast(t,ms=4000){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms)}
@@ -55,8 +57,8 @@ function burst(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return
 
 function save(id,p){S[id]={...(S[id]||{}),...p};if(col){render();return col.doc(id).set(S[id]).catch(e=>toast('Erreur d’enregistrement : '+e.message))}
  if(!LS.set('dictees',S))toast('Mémoire pleine : impossible de garder la photo.');render();return Promise.resolve()}
-function say(d){if(!('speechSynthesis' in window)){toast('Lecture audio indisponible');return}speechSynthesis.cancel();const my=++sid,parts=d.txt.match(/[^.,;!?]+[.,;!?]?/g)||[d.txt];let i=0;(function nx(){if(my!==sid||i>=parts.length)return;const u=new SpeechSynthesisUtterance(parts[i++].trim());u.lang=d.lang;u.rate=.8;u.onend=()=>setTimeout(nx,1200);speechSynthesis.speak(u)})()}
-function stopSay(){sid++;if('speechSynthesis' in window)speechSynthesis.cancel()}
+function say(d,i){if(!DV.say(d,i))toast('Lecture audio indisponible')}
+function stopSay(){DV.stop()}
 async function shrink(f){const im=await createImageBitmap(f),k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.7))}
 async function send(id,f){toast('Envoi de la photo… ⏳',8000);try{const b=await shrink(f);let url;
  if(HAS&&col){const as=await claude.use('assets');if(!as)throw Error('envoi indisponible');url=(await as.upload(b,{type:'image/jpeg'})).url}
@@ -74,12 +76,18 @@ function render(){document.body.dataset.e=esp;const L=$('#list');L.innerHTML='';
   const h=document.createElement('div');const t=document.createElement('div');t.className='t';t.textContent=d.titre;h.append(t);
   const bd=document.createElement('span');bd.className='b '+(s.status||'');bd.textContent=s.status?ST[s.status]:'À faire';h.append(bd);
   if(s.note!=null){const m=document.createElement('span');m.className='mut';const e=Math.round(s.note/2);m.textContent='  '+'⭐'.repeat(e)+'☆'.repeat(5-e)+' '+s.note+'/10';h.append(m)}
-  c.append(ic,h);
   const r=document.createElement('div');r.className='row';
-  const btn=(t,f,g)=>{const b=document.createElement('button');b.textContent=t;if(g)b.className='g';b.onclick=f;r.append(b)};
-  if(!s.status)btn('▶ C’est parti !',()=>{say(d);save(d.id,{status:'encours',startedAt:Date.now()})});
-  if(s.status==='encours'){btn('🔊 Réécouter',()=>say(d),1);btn('✓ J’ai terminé',()=>{stopSay();save(d.id,{status:'terminee'});toast('Super ! Prends ta feuille en photo 📸')})}
+  const btn=(t,f,g)=>{const b=document.createElement('button');b.textContent=t;if(g)b.className='g';b.onclick=f;r.append(b);return b};
+  if(!s.status)btn('▶ C’est parti !',()=>{say(d,0);save(d.id,{status:'encours',startedAt:Date.now(),idx:0,rep:0})});
+  if(s.status==='encours'){
+   const nb=DV.split(d.txt).length,i=Math.min(s.idx||0,nb-1),rep=s.rep||0,left=Math.max(0,DV.MAXREP-rep),last=i>=nb-1;
+   const ph=document.createElement('span');ph.className='mut';ph.textContent='  Phrase '+(i+1)+' / '+nb;h.append(ph);
+   const rb=btn('🔊 Réécouter la phrase ('+left+' restante'+(left>1?'s':'')+')',()=>{if(left<=0)return;say(d,i);save(d.id,{idx:i,rep:rep+1})},1);
+   if(left<=0)rb.disabled=true;
+   if(last)btn('✓ J’ai terminé',()=>{stopSay();save(d.id,{status:'terminee'});toast('Super ! Prends ta feuille en photo 📸')});
+   else btn('➡️ Phrase suivante',()=>{say(d,i+1);save(d.id,{idx:i+1,rep:0})})}
   if(s.status==='terminee'){const l=document.createElement('label');l.className='btn';l.textContent='📷 Photographier et envoyer';const i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','environment');i.hidden=true;i.onchange=()=>i.files[0]&&send(d.id,i.files[0]);l.append(i);r.append(l)}
+  c.append(ic,h);
   if(r.children.length)c.append(r);
   L.append(c)})}
 
