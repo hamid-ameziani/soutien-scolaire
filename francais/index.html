@@ -1,45 +1,14 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#6c5ce7">
+<meta name="theme-color" content="#0a0c10">
 <title>Dictées de français</title>
-<style>
-:root{--bg:#fff7e6;--bg2:#e9f3ff;--card:#fff;--tx:#2b2a4c;--mut:#6f6e8c;--bd:#e8e3f5;--ac:#6c5ce7;--ok:#12b886;--warn:#f59f00;box-sizing:border-box}
-@media(prefers-color-scheme:dark){:root{--bg:#1b1a2e;--bg2:#13223a;--card:#26253f;--tx:#f4f2ff;--mut:#b2b0d0;--bd:#3a3860}}
-body[data-e=fr]{--ac:#4c6ef5}body[data-e=en]{--ac:#e64980}body[data-e=cp]{--ac:#12b886}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--tx);background:linear-gradient(160deg,var(--bg),var(--bg2)) fixed;font:17px/1.4 ui-rounded,"Nunito","Comic Sans MS","Segoe UI",system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
-main{max-width:640px;margin:0 auto}
-.hd{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.mas{font-size:46px;line-height:1;animation:bob 2.4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-5px) rotate(-4deg)}}
-.hi{flex:1;min-width:0}h1{font-size:23px;margin:0}.sub{color:var(--mut);font-size:14px}
-button,label.btn{font:inherit;font-weight:700;border:0;border-radius:16px;padding:12px 18px;background:var(--ac);color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2);transition:transform .08s,box-shadow .08s;touch-action:manipulation;display:inline-block}
-button:active,label.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
-button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
-button.g{background:var(--card);color:var(--ac);box-shadow:0 3px 0 var(--bd);border:2px solid var(--bd)}
-button.sm{padding:8px 12px;font-size:14px}
-.prog{background:var(--card);border-radius:18px;padding:12px 14px;margin-bottom:12px;box-shadow:0 3px 0 var(--bd)}
-.bar{height:14px;background:var(--bd);border-radius:99px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ok));border-radius:99px;transition:width .6s}
-#stars{margin-top:6px;font-size:18px;letter-spacing:2px;word-break:break-all}
-#tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:6px}
-#tabs button{white-space:nowrap;flex:0 0 auto}
-.card{background:var(--card);border-radius:20px;padding:14px;margin-bottom:12px;border-left:8px solid var(--ac);box-shadow:0 4px 0 var(--bd);display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center}
-.ic{font-size:34px;grid-row:span 2}.t{font-weight:800}.mut{color:var(--mut);font-size:14px}
-.b{display:inline-block;padding:2px 12px;border-radius:99px;font-size:13px;font-weight:700;color:#fff;background:var(--mut)}
-.b.encours{background:var(--warn)}.b.terminee{background:var(--ac)}.b.envoyee{background:var(--ok)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;grid-column:1/-1;margin-top:8px}
-img{max-width:100%;border-radius:14px;margin-top:6px}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,30px);background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:16px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;max-width:90vw;text-align:center;z-index:60}
-.toast.on{opacity:1;transform:translate(-50%,0)}
-#cf{position:fixed;inset:0;pointer-events:none;z-index:50}
-@media(prefers-reduced-motion:reduce){.mas{animation:none}}
-</style></head><body data-e="fr">
-<main><p><a href="../index.html" style="color:inherit;font-weight:700">← Accueil</a></p>
-<header class="hd"><div class="mas" id="mas">🦊</div><div class="hi"><h1 id="ttl">Salut champion !</h1><div class="sub" id="cnt"></div></div></header>
-<div class="prog"><div class="bar"><i id="bar"></i></div><div id="stars"></div></div>
-<div id="tabs"><button data-e="fr">📖 Français 5ème</button><button class="g" data-e="cp">🌈 CP</button></div>
+<link rel="stylesheet" href="../theme.css">
+</head><body data-e="fr" class="dic">
+<main><p><a class="back" href="../index.html">← Accueil</a></p>
+<header class="hd"><div class="mas" id="mas">📖</div><div class="hi"><h1 id="ttl">Dictées</h1><div class="sub" id="cnt"></div></div></header>
+<div class="prog"><div class="lv"><span id="lvl"></span><span id="stars"></span></div><div class="bar"><i id="bar"></i></div></div>
+<div id="tabs"><button data-e="fr">Français 5ème</button><button class="g" data-e="cp">CP</button></div>
 <div id="list"></div>
 </main>
 <canvas id="cf"></canvas><div class="toast" id="toast"></div>
@@ -50,7 +19,7 @@ const $=s=>document.querySelector(s),ST={encours:'En cours',terminee:'Terminée'
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 const HAS=typeof claude!=='undefined'&&claude&&typeof claude.use==='function';
 let esp='fr',S={},col=null,tt;
-const NOM={fr:'Français',en:'Anglais',cp:'CP'},MAS={fr:'🦊',en:'🐼',cp:'🐣'};
+const NOM={fr:'Français',en:'Anglais',cp:'CP'},MAS={fr:'📖',en:'🎧',cp:'🔤'},RANGS=['Recrue','Apprenti','Confirmé','Expert','Maître'];
 
 function toast(t,ms=4000){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms)}
 function burst(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=$('#cf'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const P=Array.from({length:90},()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,r:5+Math.random()*6,h:Math.random()*360}));let f=0;(function a(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;x.fillStyle='hsl('+p.h+',90%,60%)';x.fillRect(p.x,p.y,p.r,p.r*.6)});if(++f<110)requestAnimationFrame(a);else x.clearRect(0,0,c.width,c.height)})()}
@@ -67,26 +36,28 @@ async function send(id,f){toast('Envoi de la photo… ⏳',8000);try{const b=awa
  await save(id,{status:'envoyee',photo:url,sentAt:Date.now()});burst();toast('Bravo ! Ta dictée est envoyée 🎉')}catch(e){toast('Échec de l’envoi : '+(e.message||e.code))}}
 
 function render(){document.body.dataset.e=esp;const L=$('#list');L.innerHTML='';
- const Ds=D.filter(d=>d.niv.includes(NOM[esp])),n=Ds.filter(d=>S[d.id]?.status==='envoyee').length;
- $('#mas').textContent=MAS[esp];$('#ttl').textContent='Salut champion !';
- $('#cnt').textContent=NOM[esp]+' · '+n+' faite(s) · '+(Ds.length-n)+' à faire';
- $('#bar').style.width=(Ds.length?n/Ds.length*100:0)+'%';$('#stars').textContent='⭐'.repeat(n)+'☆'.repeat(Ds.length-n);
+ const Ds=D.filter(d=>d.niv.includes(NOM[esp])),n=Ds.filter(d=>S[d.id]?.status==='envoyee').length,
+  tot=D.filter(d=>S[d.id]?.status==='envoyee').length,k=tot>=10?4:tot>=6?3:tot>=3?2:tot>=1?1:0;
+ $('#mas').textContent=MAS[esp];$('#ttl').textContent='Dictées · '+NOM[esp];
+ $('#cnt').textContent=n+' faite(s) · '+(Ds.length-n)+' à faire';
+ $('#lvl').textContent='Niveau '+(k+1)+' · '+RANGS[k];$('#stars').textContent=n+' / '+Ds.length+' envoyée(s)';
+ $('#bar').style.width=(Ds.length?n/Ds.length*100:0)+'%';
  document.querySelectorAll('#tabs button').forEach(b=>b.className=b.dataset.e===esp?'':'g');
  Ds.forEach(d=>{const s=S[d.id]||{},c=document.createElement('div');c.className='card';
   const ic=document.createElement('div');ic.className='ic';ic.textContent={encours:'✏️',terminee:'📷',envoyee:'✅'}[s.status]||'🎯';
   const h=document.createElement('div');const t=document.createElement('div');t.className='t';t.textContent=d.titre;h.append(t);
   const bd=document.createElement('span');bd.className='b '+(s.status||'');bd.textContent=s.status?ST[s.status]:'À faire';h.append(bd);
-  if(s.note!=null){const m=document.createElement('span');m.className='mut';const e=Math.round(s.note/2);m.textContent='  '+'⭐'.repeat(e)+'☆'.repeat(5-e)+' '+s.note+'/10';h.append(m)}
+  if(s.note!=null){const m=document.createElement('span');m.className='mut';m.textContent='Note '+s.note+'/10';h.append(m)}
   c.append(ic,h);
   const r=document.createElement('div');r.className='row';
   const btn=(t,f,g)=>{const b=document.createElement('button');b.textContent=t;if(g)b.className='g';b.onclick=f;r.append(b);return b};
-  if(!s.status)btn('▶ C’est parti !',()=>{say(d);save(d.id,{status:'encours',startedAt:Date.now()})});
+  if(!s.status)btn('▶ Lancer la dictée',()=>{say(d);save(d.id,{status:'encours',startedAt:Date.now()})});
   if(s.status==='encours'){const q=Dict.get(d.id);
    if(q){const p=document.createElement('div');p.className='mut';p.style.flexBasis='100%';p.textContent='Phrase '+(q.i+1)+' sur '+q.parts.length;r.append(p);
     const rb=btn(q.left>0?'🔊 Réécouter (reste '+q.left+')':'🔊 Plus de réécoute',()=>{Dict.replay();render()},1);rb.disabled=q.left<=0;
     if(q.i<q.parts.length-1)btn('➡️ Phrase suivante',()=>{Dict.next();render()})}
    else btn('▶ Reprendre la dictée',()=>{say(d);render()},1);
-   btn('✓ J’ai terminé',()=>{stopSay();save(d.id,{status:'terminee'});toast('Super ! Prends ta feuille en photo 📸')})}
+   btn('✓ J’ai terminé',()=>{stopSay();save(d.id,{status:'terminee'});toast('Super ! Prends ta feuille en photo 📸')},1)}
   if(s.status==='terminee'){const l=document.createElement('label');l.className='btn';l.textContent='📷 Photographier et envoyer';const i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','environment');i.hidden=true;i.onchange=()=>i.files[0]&&send(d.id,i.files[0]);l.append(i);r.append(l)}
   if(r.children.length)c.append(r);
   L.append(c)})}
