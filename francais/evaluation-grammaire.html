@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f6fed">
+<title>Évaluation 5ème – Grammaire : nom et pronoms</title>
+<style>
+:root{--bg:#f3f7ff;--card:#fff;--tx:#232a40;--mut:#657089;--bd:#d6e2fb;--ac:#2f6fed;--ok:#12b886;--ko:#e03131;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root{--bg:#121a2b;--card:#1b2540;--tx:#eef3ff;--mut:#b2bdd6;--bd:#33436b;--ac:#7fb0ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.5 ui-rounded,"Segoe UI",system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom))}
+main{max-width:760px;margin:0 auto}
+h1{font-size:25px;margin:4px 0}h2{font-size:20px;margin:0 0 8px}.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:16px;margin:14px 0}
+.id{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+input,select{font:inherit;padding:9px 10px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx);max-width:100%}
+.q{padding:10px 12px;margin:8px 0;border-radius:14px;border:2px solid transparent;background:rgba(47,111,237,.07)}
+.q label{display:block;font-weight:600;margin-bottom:6px}
+.q.ok{border-color:var(--ok)}.q.ko{border-color:var(--ko)}
+.fb{font-size:15px;margin-top:6px}.q.ok .fb{color:var(--ok)}.q.ko .fb{color:var(--ko)}
+button{font:inherit;font-weight:700;border:0;border-radius:16px;padding:13px 22px;background:var(--ac);color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+button:active{transform:translateY(3px);box-shadow:none}button.g{background:var(--card);color:var(--ac);border:2px solid var(--bd);box-shadow:none}button:disabled{opacity:.5}
+#res{text-align:center;border-color:var(--ac)}#res .big{font-size:46px;font-weight:800;color:var(--ac)}
+#res ul{text-align:left;margin:10px auto;max-width:520px;padding-left:20px}
+@media print{button,.id input{display:none}body{background:#fff}}
+</style></head><body><main><p><a href="../index.html" style="color:inherit;font-weight:700">← Accueil</a> · <a href="fiches-grammaire.html" style="color:inherit;font-weight:700">Revoir les fiches</a></p>
+<header><div class="mut">Français · 5ème · 15 min · 20 points</div>
+<h1>📝 Grammaire : le nom et les pronoms</h1>
+<div class="id"><input id="nom" placeholder="Nom"><input id="pre" placeholder="Prénom"><input id="cls" placeholder="Classe" size="8"></div>
+<p class="mut">Choisis une réponse à chaque question (2 points chacune). Quand tu cliques sur « Envoyer », la page corrige et t’explique tes erreurs.</p></header>
+<section id="res" class="card" hidden></section>
+<form id="f" onsubmit="return false"><div id="ex"></div>
+<div style="text-align:center;margin:18px 0"><button id="go">Envoyer ✉️</button></div></form>
+</main>
+<script>
+const I=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CA=['concret','abstrait'],DP=['un déterminant','un pronom'],QQ=['qui','que','dont','où'];
+const EX=[
+{t:'Le nom concret et le nom abstrait',notion:'la fiche 1 (nom concret et abstrait)',q:[
+{id:'x1a',lab:'« Un parfum » est un nom…',o:CA,a:'concret',e:'on le sent avec le nez : une odeur est concrète'},
+{id:'x1b',lab:'Quel nom est l’intrus (le seul nom abstrait) ?',o:['soleil','nuage','courage','rivière'],a:'courage',e:'le courage ne se perçoit pas avec les sens'}]},
+{t:'Pronom ou déterminant ?',notion:'la fiche 2 (pronom ou déterminant)',q:[
+{id:'x2a',lab:'Dans « Léa la regarde », « la » est…',o:DP,a:'un pronom',e:'il est devant un verbe et remplace un nom'},
+{id:'x2b',lab:'Dans « Leur chien aboie », « leur » est…',o:DP,a:'un déterminant',e:'il est devant le nom « chien »'}]},
+{t:'Les pronoms démonstratifs composés',notion:'la fiche 3 (pronoms démonstratifs composés)',q:[
+{id:'x3a',lab:'« Voici deux robes : …… est bleue. »',o:['celui-ci','celle-ci','ceux-ci','celles-ci'],a:'celle-ci',e:'robe est féminin singulier'},
+{id:'x3b',lab:'Quel pronom ne change jamais (toujours au singulier) ?',o:['ceci','celle-là','ceux-ci'],a:'ceci',e:'ceci, cela et ça sont invariables'}]},
+{t:'Les pronoms indéfinis',notion:'la fiche 4 (pronoms indéfinis)',q:[
+{id:'x4a',lab:'« Il n’y a …… dans la boîte. »',o:['rien','quelqu’un','chacun'],a:'rien',e:'« ne… rien » veut dire zéro chose'},
+{id:'x4b',lab:'Quelle phrase est correcte ?',o:['Aucun est venu.','Aucun n’est venu.','Rien est venu.'],a:'Aucun n’est venu.',e:'aucun s’emploie avec « ne »'}]},
+{t:'Les pronoms relatifs',notion:'la fiche 5 (pronoms relatifs)',q:[
+{id:'x5a',lab:'« Le livre …… je lis est passionnant. »',o:QQ,a:'que',e:'un sujet (« je ») suit : que'},
+{id:'x5b',lab:'« Le film …… je te parle est drôle. » (je parle du film)',o:QQ,a:'dont',e:'on parle de quelque chose : dont'}]}];
+I('ex').innerHTML=EX.map((e,i)=>'<section class="card"><h2>Exercice '+(i+1)+' : '+e.t+'</h2>'+e.q.map(q=>'<div class="q" id="q'+q.id+'"><label for="'+q.id+'">'+q.lab+'</label><select id="'+q.id+'"><option value="">— choisis —</option>'+q.o.map(o=>'<option value="'+esc(o)+'">'+esc(o)+'</option>').join('')+'</select><div class="fb"></div></div>').join('')+'</section>').join('');
+I('go').onclick=()=>{let tot=0,rows=[];
+ EX.forEach((ex,i)=>{let s=0;ex.q.forEach(q=>{const el=I(q.id),box=I('q'+q.id),ok=el.value===q.a;
+  box.querySelector('.fb').innerHTML=ok?'✓ Bravo !':'✗ Réponse attendue : <b>'+esc(q.a)+'</b> — '+esc(q.e);box.className='q '+(ok?'ok':'ko');s+=ok?2:0;el.disabled=true});
+  tot+=s;rows.push([i+1,ex,s])});
+ const nm=(I('pre').value+' '+I('nom').value).trim().replace(/[<>&]/g,'');
+ const ap=tot>=18?'Excellent travail ! 🏆':tot>=16?'Très bien ! 🌟':tot>=12?'Bien, continue ainsi 👍':tot>=10?'Assez bien : quelques notions à revoir 📚':'Il faut revoir les fiches, tu peux y arriver 💪';
+ const R=I('res');R.hidden=false;
+ R.innerHTML=(nm?'<div class="mut">'+nm+'</div>':'')+'<div class="big">'+tot+' / 20</div><p><b>'+ap+'</b></p><ul>'+rows.map(r=>'<li>Exercice '+r[0]+' : <b>'+r[2]+' / 4</b>'+(r[2]<4?' — à revoir : '+r[1].notion:' ✓')+'</li>').join('')+'</ul><p class="mut">Descends dans la page : les bonnes réponses sont indiquées sous chaque question.</p><button type="button" id="rt">Recommencer</button> <button type="button" class="g" id="pr">Imprimer</button>';
+ I('pr').onclick=()=>window.print();I('go').disabled=true;R.scrollIntoView({behavior:'smooth'})};
+</script>
+<script>
+(()=>{
+const KEY='eval:fr5-gram',form=I('f'),champs=()=>document.querySelectorAll('#nom,#pre,#cls,#f select');
+let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
+function save(fini){const r={};champs().forEach(e=>r[e.id]=e.value);try{localStorage.setItem(KEY,JSON.stringify({r,fini:!!fini}))}catch{}}
+function effacer(){try{localStorage.removeItem(KEY)}catch{}location.reload()}
+if(S&&S.r)champs().forEach(e=>{if(e.id in S.r)e.value=S.r[e.id]});
+document.querySelector('main').addEventListener('input',()=>save(false));
+I('go').addEventListener('click',()=>{save(true);I('rt').onclick=effacer});
+if(S&&S.fini)I('go').click();
+})();
+</script></body></html>
