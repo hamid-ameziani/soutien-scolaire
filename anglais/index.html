@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0c10">
+<meta name="theme-color" content="#070914">
 <title>Dictées d’anglais</title>
 <link rel="stylesheet" href="../theme.css">
 </head><body data-e="en" class="dic">
 <main><p><a class="back" href="../index.html">← Accueil</a></p>
 <header class="hd"><div class="mas" id="mas">🎧</div><div class="hi"><h1 id="ttl">Dictées</h1><div class="sub" id="cnt"></div></div></header>
 <div class="prog"><div class="lv"><span id="lvl"></span><span id="stars"></span></div><div class="bar"><i id="bar"></i></div></div>
+<div class="reward"><span class="rw">⏱️</span><span><b>1 exercice effectué = 1 h de temps d’écran gagné</b></span></div>
 <div id="tabs"><button class="g" data-e="en">Anglais 5ème</button></div>
 <div id="list"></div>
 </main>
@@ -33,7 +34,7 @@ async function shrink(f){const im=await createImageBitmap(f),k=Math.min(1,1200/M
 async function send(id,f){toast('Envoi de la photo… ⏳',8000);try{const b=await shrink(f);let url;
  if(HAS&&col){const as=await claude.use('assets');if(!as)throw Error('envoi indisponible');url=(await as.upload(b,{type:'image/jpeg'})).url}
  else url=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(b)});
- await save(id,{status:'envoyee',photo:url,sentAt:Date.now()});burst();toast('Bravo ! Ta dictée est envoyée 🎉')}catch(e){toast('Échec de l’envoi : '+(e.message||e.code))}}
+ await save(id,{status:'envoyee',photo:url,sentAt:Date.now()});burst();toast('Bravo ! Dictée envoyée : +1 h de temps d’écran gagné ⏱️',6000)}catch(e){toast('Échec de l’envoi : '+(e.message||e.code))}}
 
 function render(){document.body.dataset.e=esp;const L=$('#list');L.innerHTML='';
  const Ds=D.filter(d=>d.niv.includes(NOM[esp])),n=Ds.filter(d=>S[d.id]?.status==='envoyee').length,
@@ -51,7 +52,7 @@ function render(){document.body.dataset.e=esp;const L=$('#list');L.innerHTML='';
   c.append(ic,h);
   const r=document.createElement('div');r.className='row';
   const btn=(t,f,g)=>{const b=document.createElement('button');b.textContent=t;if(g)b.className='g';b.onclick=f;r.append(b);return b};
-  if(!s.status)btn('▶ Lancer la dictée',()=>{say(d);save(d.id,{status:'encours',startedAt:Date.now()})});
+  if(!s.status)btn('▶ Faire la dictée',()=>{say(d);save(d.id,{status:'encours',startedAt:Date.now()})});
   if(s.status==='encours'){const q=Dict.get(d.id);
    if(q){const p=document.createElement('div');p.className='mut';p.style.flexBasis='100%';p.textContent='Phrase '+(q.i+1)+' sur '+q.parts.length;r.append(p);
     const rb=btn(q.left>0?'🔊 Réécouter (reste '+q.left+')':'🔊 Plus de réécoute',()=>{Dict.replay();render()},1);rb.disabled=q.left<=0;
