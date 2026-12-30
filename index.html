@@ -29,6 +29,13 @@
 <p id="msg" role="status"></p>
 <div id="espace" hidden>
 <button id="sync">🔄 Synchroniser</button><button id="lock" class="g">🔒 Verrouiller</button><button id="out" class="g">Se déconnecter</button>
+<details class="it"><summary>📏 Barème de la dictée (comme au brevet)</summary>
+<p><b>Note sur 10, jamais en dessous de 0.</b></p>
+<p><b>Erreur grammaticale : −1</b> (accord, conjugaison, homophone).<br>Exemples : « les pommiers fleurissait » au lieu de « fleurissaient », « il a poser » au lieu de « il a posé », « et » à la place de « est ».</p>
+<p><b>Erreur lexicale : −0,5</b> (mot mal orthographié).<br>Exemple : « pomier » au lieu de « pommier ».</p>
+<p><b>Erreur de ponctuation : −0,5</b>.<br>Exemple : point oublié à la fin d’une phrase.</p>
+<p>Exemple de calcul : 3 erreurs grammaticales et 2 erreurs lexicales ou de ponctuation → 10 − 3 − 1 = <b>6/10</b>.</p>
+</details>
 <div id="liste"></div>
 </div>
 </details>
@@ -78,28 +85,32 @@ async function synchroniser(silencieux){
 
 function el(t,txt,cl){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cl)e.className=cl;return e}
 
-function noter(id,f){
+const noteSur10=(g,l)=>Math.max(0,10-g-l*0.5);
+const fr=n=>String(n).replace('.',',');
+
+function noter(id,g,l){
   const S=lire('dictees',{});
-  S[id]={...(S[id]||{}),fautes:f,note:Math.max(0,10-f)};
+  S[id]={...(S[id]||{}),fautes:g+l,fg:g,fl:l,note:noteSur10(g,l)};
   try{localStorage.setItem('dictees',JSON.stringify(S))}catch{dire('Mémoire pleine : note non enregistrée.');return}
   ouv[id]=false;delete corr[id];afficher();synchroniser();
 }
 
 function dictee(d,s){
   const it=el('div',null,'it');
-  it.append(el('div',d.titre+' : '+(E[s.status]||'pas commencée')+(s.note!=null?' — note '+s.note+'/10':'')));
+  it.append(el('div',d.titre+' : '+(E[s.status]||'pas commencée')+(s.note!=null?' — note '+fr(s.note)+'/10':'')));
   if(s.status){
     const b=el('button',ouv[d.id]?'Fermer':'Réponse et note');
     b.onclick=()=>{ouv[d.id]=!ouv[d.id];afficher()};it.append(b);
     if(ouv[d.id]){
-      const f=corr[d.id]??s.fautes??0,p=el('div');
+      const c=corr[d.id]??{g:s.fg??s.fautes??0,l:s.fl??0},p=el('div');
+      const ajoute=(k,n)=>()=>{corr[d.id]={...c,[k]:Math.max(0,c[k]+n)};afficher()};
+      const bouton=(t,fn)=>{const b=el('button',t);b.onclick=fn;return b};
       p.append(el('p','Texte : '+d.txt,'tx2'));
       if(/^(data:image\/|https:\/\/)/.test(s.photo||'')){const im=document.createElement('img');im.src=s.photo;im.alt='Photo de la dictée';p.append(im)}
       else p.append(el('p','Pas encore de photo.','tx2'));
-      const b1=el('button','Faute (−1)');b1.onclick=()=>{corr[d.id]=f+1;afficher()};
-      const b2=el('button','Annuler');b2.onclick=()=>{corr[d.id]=Math.max(0,f-1);afficher()};
-      const b3=el('button','Valider la note');b3.onclick=()=>noter(d.id,f);
-      p.append(b1,b2,el('p',f+' faute(s) → '+Math.max(0,10-f)+'/10'),b3);
+      p.append(bouton('Grammaire (−1)',ajoute('g',1)),bouton('Annuler grammaire',ajoute('g',-1)));
+      p.append(bouton('Lexique ou ponctuation (−0,5)',ajoute('l',1)),bouton('Annuler lexique / ponctuation',ajoute('l',-1)));
+      p.append(el('p',c.g+' grammaticale(s), '+c.l+' lexicale(s) ou de ponctuation → '+fr(noteSur10(c.g,c.l))+'/10'),bouton('Valider la note',()=>noter(d.id,c.g,c.l)));
       it.append(p);
     }
   }
